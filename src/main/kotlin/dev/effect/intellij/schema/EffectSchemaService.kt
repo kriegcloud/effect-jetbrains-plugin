@@ -139,5 +139,5 @@ class EffectSchemaService(private val project: Project, private val coroutineSco
 
     override fun dispose() = Unit
 
-    companion object { private const val BUNDLED = "bundled:0.67.4" }
+    companion object { private const val BUNDLED = "bundled:0.74.3" }
 }

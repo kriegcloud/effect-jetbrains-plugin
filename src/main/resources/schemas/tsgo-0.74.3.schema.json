@@ -39,6 +39,9 @@
           "$ref": "#/definitions/referencesDefinition"
         }
       ]
+    },
+    {
+      "$ref": "#/definitions/referencesDefinition"
     }
   ],
   "allowTrailingCommas": true,
@@ -2571,6 +2574,16 @@
           "default": "suggestion",
           "description": "Suggests using Effect.andThen instead of Effect.flatMap when a zero-parameter callback returns an existing Effect value"
         },
+        "flatMapMapToZipWith": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "suggestion",
+          "description": "Suggests Effect.zipWith when Effect.flatMap only maps an independent effect with its parameter"
+        },
+        "flatMapProvideServiceToProvideServiceEffect": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "suggestion",
+          "description": "Suggests Effect.provideServiceEffect when a flatMap or andThen callback only forwards its parameter to Effect.provideService"
+        },
         "flatMapToMap": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "suggestion",
@@ -2590,6 +2603,11 @@
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "error",
           "description": "Detects Effects returned from non-Effect-aware Vitest callbacks"
+        },
+        "forLoopPushToForEach": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Suggests Effect.forEach instead of a for-of loop that pushes yielded Effect results into an accumulator"
         },
         "genericEffectServices": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
@@ -2741,6 +2759,11 @@
           "default": "off",
           "description": "Suggests using .pipe() for nested function calls"
         },
+        "missingConcurrencyOption": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Reports Effect.all and Effect.forEach calls without an explicit concurrency option, which run sequentially by default"
+        },
         "missingEffectContext": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "error",
@@ -2820,6 +2843,11 @@
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "warning",
           "description": "Warns when importing @effect/schema in projects targeting Effect v4, where Schema is included directly in the effect package"
+        },
+        "onExitFailureToOnError": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "suggestion",
+          "description": "Suggests Effect.onError when an Effect.onExit callback only acts on failure"
         },
         "optionMatchToFromOption": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
@@ -2901,10 +2929,20 @@
           "default": "off",
           "description": "Warns when reading process.env inside Effect generators instead of using Effect Config"
         },
+        "promiseAllInEffect": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Warns when Promise.all or Promise.allSettled fans out over an array inside Effect code instead of Effect.forEach or Effect.all with a concurrency option"
+        },
         "promiseInEffectSuccess": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "warning",
           "description": "Detects Promise types in Effect success channels where they are not awaited"
+        },
+        "promiseRaceInEffect": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Warns when Promise.race or Promise.any races a list of promises inside Effect code, leaving the losing promises running"
         },
         "provideLayerSucceedToProvideService": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
@@ -3010,6 +3048,11 @@
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "off",
           "description": "Warns when Context.Service is used as a variable instead of a class declaration"
+        },
+        "sqlTaggedRowTypeToSqlSchema": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Suggests SqlSchema instead of an explicit row type argument on Effect's sql tagged template"
         },
         "strictBooleanExpressions": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
@@ -3604,6 +3647,9 @@
                 "type": "string"
               }
             },
+            "required": [
+              "path"
+            ],
             "type": "object"
           },
           "markdownDescription": "Referenced projects. Requires TypeScript version 3.0 or later.\n\n---\n\nProject references are a way to structure your TypeScript programs into smaller pieces.\nUsing Project References can greatly improve build and editor interaction times, enforce logical separation between components, and organize your code in new and improved ways.\n\nYou can read more about how references works in the [Project References](https://typescriptlang.org/docs/handbook/project-references.html) section of the handbook",

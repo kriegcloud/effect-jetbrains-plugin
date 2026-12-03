@@ -35,7 +35,7 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         assertEquals(nestedSchema, providers.single { it.isAvailable(nestedConfig) }.schemaFile)
         assertEquals(rootSchema, providers.single { it.isAvailable(otherConfig) }.schemaFile)
         WriteCommandAction.runWriteCommandAction(project) { rootSchema.delete(this) }
-        assertEquals("tsgo-0.67.4.schema.json", providers.single { it.isAvailable(rootConfig) }.schemaFile!!.name)
+        assertEquals("tsgo-0.74.3.schema.json", providers.single { it.isAvailable(rootConfig) }.schemaFile!!.name)
     }
 
     fun testMovingExternalConfigDirectoryIntoProjectRefreshesProviders() {
@@ -54,11 +54,11 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
             assertFalse(com.intellij.openapi.roots.ProjectFileIndex.getInstance(project).isInContent(directory))
             JsonSchemaProviderFactory.EP_NAME.point.registerExtension(EffectJsonSchemaProviderFactory(), testRootDisposable)
             val json = JsonSchemaService.Impl.get(project)
-            assertTrue(json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.67.4.schema.json" })
+            assertTrue(json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.74.3.schema.json" })
             WriteCommandAction.runWriteCommandAction(project) { directory.move(this, destination) }
             com.intellij.testFramework.IndexingTestUtil.waitUntilIndexesAreReady(project)
             val imported = directory.findChild("tsconfig.json")!!
-            awaitSchema { json.getSchemaFilesForFile(imported).any { it.name == "tsgo-0.67.4.schema.json" } }
+            awaitSchema { json.getSchemaFilesForFile(imported).any { it.name == "tsgo-0.74.3.schema.json" } }
         } finally {
             java.nio.file.Files.deleteIfExists(external.resolve("new-package/tsconfig.json"))
             java.nio.file.Files.deleteIfExists(external.resolve("new-package"))
@@ -122,11 +122,11 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         JsonSchemaProviderFactory.EP_NAME.point.registerExtension(EffectJsonSchemaProviderFactory(), testRootDisposable)
         val config = myFixture.addFileToProject("tsconfig.json", "{}").virtualFile
         val json = JsonSchemaService.Impl.get(project)
-        assertTrue(json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.67.4.schema.json" })
+        assertTrue(json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.74.3.schema.json" })
         val provider = EffectJsonSchemaProviderFactory().getProviders(project).single { it.isAvailable(config) }
         WriteCommandAction.runWriteCommandAction(project) { config.rename(this, "notes.json") }
         assertFalse(provider.isAvailable(config))
-        awaitSchema { json.getSchemaFilesForFile(config).none { it.name == "tsgo-0.67.4.schema.json" } }
+        awaitSchema { json.getSchemaFilesForFile(config).none { it.name == "tsgo-0.74.3.schema.json" } }
     }
 
     fun testRenameWorkspaceSchemaAwayUsesBundledSchema() {
@@ -136,7 +136,7 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         val json = JsonSchemaService.Impl.get(project)
         assertContainsElements(json.getSchemaFilesForFile(config), schema)
         WriteCommandAction.runWriteCommandAction(project) { schema.rename(this, "old-schema.json") }
-        awaitSchema { json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.67.4.schema.json" } }
+        awaitSchema { json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.74.3.schema.json" } }
     }
 
     fun testWorkspaceSchemaChangesRefreshCompletionWithoutManualReset() {
@@ -172,7 +172,7 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         awaitSchema { advisory.warnings(EffectJson.mapper.readTree("""{"updatedOption":"bad"}"""), config.parent)
             .any { it.contains("boolean") } }
         WriteCommandAction.runWriteCommandAction(project) { workspace.delete(this) }
-        awaitSchema { json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.67.4.schema.json" } }
+        awaitSchema { json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.74.3.schema.json" } }
         assertContainsElements(options(), "inlays")
     }
 

@@ -1,4 +1,4 @@
-import { Data, Effect, Option, Schema, Scope } from "effect"
+import { Data, Effect, Exit, Option, Schema, Scope } from "effect"
 
 // @ts-expect-error obsolete package intentionally absent, as in the upstream v4 fixture
 import * as OldSchema from "@effect/schema/Schema"
@@ -104,6 +104,15 @@ export const observed = Effect.succeed(1).pipe(
 export const constantResult = Effect.succeed(1).pipe(Effect.map(() => "done"))
 
 export const flattenedResult = Effect.succeed(Effect.succeed(1)).pipe(Effect.flatMap((inner) => inner))
+
+// 0.68.0–0.74.x default-on suggestions: flatMapMapToZipWith has a quick fix, onExitFailureToOnError has none.
+declare const zipLeft: Effect.Effect<number>
+declare const zipRight: Effect.Effect<string>
+export const zippedResult = Effect.flatMap(zipLeft, (count) => Effect.map(zipRight, (label) => `${label}:${count}`))
+
+export const failureOnly = zipLeft.pipe(
+  Effect.onExit((exit) => (Exit.isFailure(exit) ? Effect.logError("failed") : Effect.void))
+)
 
 // 0.52.0 schemaClassMissingBrand fires on `Point` above; a branded class is the control, and the
 // 0.54.0 schemaClassObjectLiteral warning fires on the spread copy.

@@ -62,7 +62,7 @@ internal enum class EffectSchemaClassSelf {
 /**
  * True for a `newSchemaClass` diagnostic that cannot be satisfied.
  *
- * `@effect/tsgo` (0.67.4 through 0.69.0, `internal/rules/new_schema_class.go`) reports every
+ * `@effect/tsgo` (0.67.4 through 0.74.3, `internal/rules/new_schema_class.go`) reports every
  * constructable Schema type that has a `make` property, without comparing what `make` returns with
  * what `new` returns. For a class in the [EffectSchemaClassSelf.ABSENT] state the suggested rewrite
  * changes the expression's type; with `@alchemy.run/domain` rejections it does not compile
