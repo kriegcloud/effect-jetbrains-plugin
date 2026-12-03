@@ -44,8 +44,9 @@ detached-checkout routine are in `docs/reference-sources.md`.
   `promiseAllInEffect`, `promiseRaceInEffect`, `sqlTaggedRowTypeToSqlSchema`. No rule was removed
   or renamed.
 - **Implement:** replace the bundled `tsconfig.json` schema with the 0.74.3 `schema.json`
-  (SHA-256 `3f03d24754097af0fc712f1fa09ee8f2cc3c8d3cf27cafcbcd024dc23d4b2a81`). Its only change is
-  the eight rule entries.
+  (SHA-256 `3f03d24754097af0fc712f1fa09ee8f2cc3c8d3cf27cafcbcd024dc23d4b2a81`). It adds the
+  eight rule entries, a `referencesDefinition` entry in the top-level `allOf`, and a required
+  `path` on `references` items.
 - **Implement and validate:** pin real-binary fixtures to 0.74.3 / Effect 4.2.0, retaining
   TypeScript 7.0.2. New fixture cases apply `Replace with Effect.zipWith` and expect
   `onExitFailureToOnError` with suppression actions only.
@@ -150,8 +151,8 @@ the Gradle import and report nothing. The hosted Qodana job on the pull request 
 
 ### Distribution
 
-`build/distributions/effect-jetbrains-plugin-0.1.14.zip`, 5,560,877 bytes, SHA-256
-`a73dd0f934baa88c25fe10ac8823cc0a0370a36284c61c7045557f0d3bcac94f`; `unzip -t` reports no errors.
+`build/distributions/effect-jetbrains-plugin-0.1.14.zip`, 5,561,412 bytes, SHA-256
+`555c365e0cec2da09c9b91cc0d27202c845322128caea5137416c642b8a8684d`; `unzip -t` reports no errors.
 
 Manual editor, DevTools, and paused-debugger smoke per `SMOKE_CHECKLIST.md` remains owed and is
 distinct from automated proof.

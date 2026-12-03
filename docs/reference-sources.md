@@ -123,7 +123,8 @@ It is not a managed selection for the Effect server.
 ### Rules and options since 0.67.4
 
 The release contains 155 source rules, 8 more than 0.67.4; no names were removed or renamed, and
-`schema.json` gained only those eight rule entries. All are in directive completion. Three are
+`schema.json` gained those eight rule entries, a `referencesDefinition` entry in the top-level
+`allOf`, and a required `path` on `references` items. All are in directive completion. Three are
 suggestions by default: `flatMapMapToZipWith` and `flatMapProvideServiceToProvideServiceEffect`
 (with quick fixes) and `onExitFailureToOnError` (no rewrite). Five are off by default:
 `forLoopPushToForEach`, `missingConcurrencyOption`, `promiseAllInEffect`, `promiseRaceInEffect`, and

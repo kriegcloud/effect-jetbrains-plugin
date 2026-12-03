@@ -173,10 +173,28 @@ object EffectTsrsLocator {
             .firstOrNull { it != 0 }
             // A release sorts after its own prereleases.
             ?: leftBase.contains('-').compareTo(rightBase.contains('-')).unaryMinus().takeIf { it != 0 }
-            ?: leftBase.compareTo(rightBase).takeIf { it != 0 }
+            ?: comparePrerelease(leftBase.substringAfter('-', ""), rightBase.substringAfter('-', "")).takeIf { it != 0 }
             ?: (leftBuild?.groupValues?.get(2)?.toIntOrNull() ?: 0)
                 .compareTo(rightBuild?.groupValues?.get(2)?.toIntOrNull() ?: 0).takeIf { it != 0 }
             ?: left.compareTo(right)
+    }
+
+    /** SemVer precedence of two prerelease strings: numeric identifiers as numbers, so `dev.9` is before `dev.10`. */
+    private fun comparePrerelease(left: String, right: String): Int {
+        val leftParts = left.split('.')
+        val rightParts = right.split('.')
+        for (index in 0 until minOf(leftParts.size, rightParts.size)) {
+            val leftNumber = leftParts[index].toLongOrNull()
+            val rightNumber = rightParts[index].toLongOrNull()
+            val result = when {
+                leftNumber != null && rightNumber != null -> leftNumber.compareTo(rightNumber)
+                leftNumber != null -> -1
+                rightNumber != null -> 1
+                else -> leftParts[index].compareTo(rightParts[index])
+            }
+            if (result != 0) return result
+        }
+        return leftParts.size.compareTo(rightParts.size)
     }
 
     private fun readVersion(packageJson: Path): String? =

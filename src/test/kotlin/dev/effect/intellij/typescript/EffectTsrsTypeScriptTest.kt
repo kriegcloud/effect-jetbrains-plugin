@@ -46,6 +46,8 @@ class EffectTsrsTypeScriptTest : BasePlatformTestCase() {
         assertTrue(order.compare("7.1.0-beta.tsrs2", "0.25.0-ts7.1.0-beta") > 0)
         assertTrue(order.compare("7.1.0.tsrs1", "7.1.0-beta.tsrs9") > 0)
         assertTrue(order.compare("7.1.1-beta.tsrs1", "7.1.0.tsrs9") > 0)
+        assertTrue(order.compare("7.2.0-dev.20270101.10.tsrs1", "7.2.0-dev.20270101.9.tsrs1") > 0)
+        assertTrue(order.compare("7.2.0-rc.tsrs1", "7.2.0-beta.tsrs9") > 0)
     }
 
     fun testPicksTheNewestTsrsBuildShippedInTheEffectTsgoPackage() {
