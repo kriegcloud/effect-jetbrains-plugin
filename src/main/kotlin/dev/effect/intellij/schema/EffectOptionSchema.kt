@@ -96,6 +96,6 @@ class EffectOptionSchema(private val document: JsonNode) {
         fun parseOptions(text: String): JsonNode = jsonc.readTree(text)
 
         const val PLUGIN_NAME = "@effect/language-service"
-        const val RESOURCE = "/schemas/tsgo-0.67.4.schema.json"
+        const val RESOURCE = "/schemas/tsgo-0.74.3.schema.json"
     }
 }

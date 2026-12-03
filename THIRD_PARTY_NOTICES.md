@@ -60,7 +60,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 The `@effect/tsgo` native binaries are **not redistributed in the plugin ZIP**. Managed `LATEST` and
 `PINNED` modes download platform packages from npm at runtime under their own licenses. The Effect
 packages declare MIT (for example,
-[`@effect/tsgo-linux-x64@0.67.4` metadata](https://registry.npmjs.org/@effect%2ftsgo-linux-x64/0.67.4));
+[`@effect/tsgo-linux-x64@0.74.3` metadata](https://registry.npmjs.org/@effect%2ftsgo-linux-x64/0.74.3));
 this project's MIT license does not replace the downloaded packages' licenses or those of their
 embedded components, such as TypeScript, tsrs, and Oxlint. Consult the selected package version's
 upstream license and notice files for those components. Versions depend on the selected mode and pin.

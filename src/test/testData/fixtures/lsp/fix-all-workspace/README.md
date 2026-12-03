@@ -1,6 +1,6 @@
 The `--only fix-all` lane in `scripts/verify-real-tsgo-lsp.mjs` runs `index.ts`
 (the independent-site smoke) and these native safety regressions with the published
-`@effect/tsgo@0.67.4` binary and `effect@4.1.2`:
+`@effect/tsgo@0.74.3` binary and `effect@4.2.0`:
 
 | Fixture | Rule | Required result |
 | --- | --- | --- |

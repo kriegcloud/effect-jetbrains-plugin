@@ -27,7 +27,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
-private const val CURRENT_TSGO_VERSION = "0.67.4"
+private const val CURRENT_TSGO_VERSION = "0.74.3"
 private const val STABLE_TYPESCRIPT_HEAD = "2bd066d87f5bafd315be9f40889d0a60b9e58e0b"
 private const val NEXT_TYPESCRIPT_HEAD = "5237fd46890956e4bb8177a1a05dcd69e4166560"
 private const val BETA_TYPESCRIPT_HEAD = "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
@@ -265,8 +265,8 @@ class EffectBinaryServiceTest : BasePlatformTestCase() {
         val packageRoot = requireNotNull(initial.cacheDirectory).resolve("package")
         val libraries = listOf(
             packageRoot.resolve("lib/lib.d.ts"),
-            packageRoot.resolve("artifacts/tsrs/0.22.0-ts7.1.0-beta/${if (SystemInfo.isWindows) "tsrs.exe" else "tsrs"}"),
-            packageRoot.resolve("artifacts/tsrs/0.22.0-ts7.1.0-beta/lib.d.ts"),
+            packageRoot.resolve("artifacts/tsrs/7.1.0-beta.tsrs7/${if (SystemInfo.isWindows) "tsrs.exe" else "tsrs"}"),
+            packageRoot.resolve("artifacts/tsrs/7.1.0-beta.tsrs7/lib.d.ts"),
             initial.binaryPath.resolveSibling("lib.d.ts"),
             initial.binaryPath.resolveSibling("lib.es5.d.ts"),
         )
@@ -322,7 +322,7 @@ class EffectBinaryServiceTest : BasePlatformTestCase() {
 
         assertEquals(2, downloads.get())
         assertEquals(3, ObjectMapper().readTree(Files.readString(markerPath)).path("schemaVersion").asInt())
-        assertEquals("tsrs-lib", Files.readString(versionRoot.resolve("package/artifacts/tsrs/0.22.0-ts7.1.0-beta/lib.d.ts")))
+        assertEquals("tsrs-lib", Files.readString(versionRoot.resolve("package/artifacts/tsrs/7.1.0-beta.tsrs7/lib.d.ts")))
     }
 
     fun testManagedMetadataHeaderDeadlineReleasesLocks() = checkFailedTransfer("headers")
@@ -1099,14 +1099,14 @@ class EffectBinaryServiceTest : BasePlatformTestCase() {
         // Since 0.67.0 the manifest adds a `beta` TypeScript tag and a `tsrs` component (a Rust port
         // of the compiler pinned to the beta's git head) under `artifacts/tsrs/<version>/tsrs`.
         val betaTag = if (includeBetaAndTsrs) ",\"beta\":\"7.1.0-beta\"" else ""
-        val tsrsTag = if (includeBetaAndTsrs) ",\"tsrs\":{\"latest\":\"0.22.0-ts7.1.0-beta\"}" else ""
+        val tsrsTag = if (includeBetaAndTsrs) ",\"tsrs\":{\"latest\":\"7.1.0-beta.tsrs7\"}" else ""
         val betaComponent = if (includeBetaAndTsrs) {
             "\n\"7.1.0-beta\":{\"gitHead\":\"$BETA_TYPESCRIPT_HEAD\"$nextProvider},"
         } else {
             ""
         }
         val tsrsComponent = if (includeBetaAndTsrs) {
-            ",\n\"tsrs\":{\"0.22.0-ts7.1.0-beta\":{\"gitHead\":\"tsrs-head\"," +
+            ",\n\"tsrs\":{\"7.1.0-beta.tsrs7\":{\"gitHead\":\"tsrs-head\"," +
                 "\"typescript\":{\"version\":\"7.1.0-beta\",\"gitHead\":\"$BETA_TYPESCRIPT_HEAD\"}}}"
         } else {
             ""
@@ -1142,8 +1142,8 @@ class EffectBinaryServiceTest : BasePlatformTestCase() {
         if (includeBetaAndTsrs) {
             entries["package/artifacts/typescript/7.1.0-beta/$stableBinaryName"] = "beta-binary"
             entries["package/artifacts/typescript/7.1.0-beta/lib.d.ts"] = "beta-lib"
-            entries["package/artifacts/tsrs/0.22.0-ts7.1.0-beta/${if (SystemInfo.isWindows) "tsrs.exe" else "tsrs"}"] = "tsrs-binary"
-            entries["package/artifacts/tsrs/0.22.0-ts7.1.0-beta/lib.d.ts"] = "tsrs-lib"
+            entries["package/artifacts/tsrs/7.1.0-beta.tsrs7/${if (SystemInfo.isWindows) "tsrs.exe" else "tsrs"}"] = "tsrs-binary"
+            entries["package/artifacts/tsrs/7.1.0-beta.tsrs7/lib.d.ts"] = "tsrs-lib"
         }
         writeTarball(path, entries)
     }

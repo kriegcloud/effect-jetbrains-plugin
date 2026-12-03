@@ -67,11 +67,14 @@ data class TsrsPlatform(val os: String, val arch: String, val musl: Boolean = fa
 
 /**
  * Finds tsrs executables for a workspace without running them: the `@tsrs/<platform>` package a
- * project installs through `tsrs`, the `artifacts/tsrs/<version>/tsrs` build shipped inside the
+ * project installs through `tsrs`, the newest `artifacts/tsrs/<version>/tsrs` build shipped inside the
  * `@effect/tsgo-<platform>` package, and the same artifact in the plugin's managed package cache.
  */
 object EffectTsrsLocator {
     private val tsrsVersionPattern = Regex("""-ts(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$""")
+
+    /** tsrs releases since `7.1.0-beta.tsrs2` (2026-11): the TypeScript version, then the tsrs build number. */
+    private val tsrsBuildPattern = Regex("""^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+?)?)\.tsrs(\d+)$""")
 
     fun find(workspaceRoot: Path, managedCacheRoot: Path?, platform: TsrsPlatform): List<TsrsCandidate> = buildList {
         for (nodeModules in nodeModulesRoots(workspaceRoot)) {
@@ -89,8 +92,12 @@ object EffectTsrsLocator {
         }
     }.distinctBy { it.executable.toAbsolutePath().normalize() }
 
-    /** `0.22.0-ts7.1.0-beta` → `7.1.0-beta`. */
-    fun typeScriptVersionOf(tsrsVersion: String): String? = tsrsVersionPattern.find(tsrsVersion.trim())?.groupValues?.get(1)
+    /** `7.1.0-beta.tsrs7` → `7.1.0-beta`; `0.22.0-ts7.1.0-beta` (tsrs before 2026-11) → `7.1.0-beta`. */
+    fun typeScriptVersionOf(tsrsVersion: String): String? {
+        val version = tsrsVersion.trim()
+        return tsrsBuildPattern.find(version)?.groupValues?.get(1)
+            ?: tsrsVersionPattern.find(version)?.groupValues?.get(1)
+    }
 
     private fun nodeModulesRoots(workspaceRoot: Path): Sequence<Path> =
         generateSequence(workspaceRoot.toAbsolutePath().normalize()) { it.parent }
@@ -149,14 +156,45 @@ object EffectTsrsLocator {
             }
     }
 
-    /** Orders `0.9.0` before `0.67.4` (numeric release segments), unlike a plain string sort. */
+    /**
+     * Orders `0.9.0` before `0.67.4` (numeric release segments), unlike a plain string sort. For tsrs
+     * versions it also orders `7.1.0-beta.tsrs9` before `7.1.0-beta.tsrs10`, a prerelease before its
+     * release, and every `0.x.y-ts…` version before the `<typescript>.tsrs<n>` ones that replaced them.
+     */
     internal val versionOrder: Comparator<String> = Comparator { left, right ->
-        val leftParts = left.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
-        val rightParts = right.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
+        val leftBuild = tsrsBuildPattern.find(left)
+        val rightBuild = tsrsBuildPattern.find(right)
+        val leftBase = leftBuild?.groupValues?.get(1) ?: left
+        val rightBase = rightBuild?.groupValues?.get(1) ?: right
+        val leftParts = leftBase.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
+        val rightParts = rightBase.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
         (0 until maxOf(leftParts.size, rightParts.size))
             .map { (leftParts.getOrNull(it) ?: 0).compareTo(rightParts.getOrNull(it) ?: 0) }
             .firstOrNull { it != 0 }
+            // A release sorts after its own prereleases.
+            ?: leftBase.contains('-').compareTo(rightBase.contains('-')).unaryMinus().takeIf { it != 0 }
+            ?: comparePrerelease(leftBase.substringAfter('-', ""), rightBase.substringAfter('-', "")).takeIf { it != 0 }
+            ?: (leftBuild?.groupValues?.get(2)?.toIntOrNull() ?: 0)
+                .compareTo(rightBuild?.groupValues?.get(2)?.toIntOrNull() ?: 0).takeIf { it != 0 }
             ?: left.compareTo(right)
+    }
+
+    /** SemVer precedence of two prerelease strings: numeric identifiers as numbers, so `dev.9` is before `dev.10`. */
+    private fun comparePrerelease(left: String, right: String): Int {
+        val leftParts = left.split('.')
+        val rightParts = right.split('.')
+        for (index in 0 until minOf(leftParts.size, rightParts.size)) {
+            val leftNumber = leftParts[index].toLongOrNull()
+            val rightNumber = rightParts[index].toLongOrNull()
+            val result = when {
+                leftNumber != null && rightNumber != null -> leftNumber.compareTo(rightNumber)
+                leftNumber != null -> -1
+                rightNumber != null -> 1
+                else -> leftParts[index].compareTo(rightParts[index])
+            }
+            if (result != 0) return result
+        }
+        return leftParts.size.compareTo(rightParts.size)
     }
 
     private fun readVersion(packageJson: Path): String? =

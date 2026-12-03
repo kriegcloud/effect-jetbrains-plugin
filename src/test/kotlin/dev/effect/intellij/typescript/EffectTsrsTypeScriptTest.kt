@@ -35,6 +35,38 @@ class EffectTsrsTypeScriptTest : BasePlatformTestCase() {
         assertTrue(EffectTsrsLocator.versionOrder.compare("0.67.4", "0.9.0") > 0)
     }
 
+    /** tsrs 7.1.0-beta.tsrs2 (2026-11) put the TypeScript version first; `@effect/tsgo` 0.72+ ships several builds. */
+    fun testTypeScriptVersionComesFromTheTsrsBuildNumberScheme() {
+        assertEquals("7.1.0-beta", EffectTsrsLocator.typeScriptVersionOf("7.1.0-beta.tsrs7"))
+        assertEquals("7.1.0", EffectTsrsLocator.typeScriptVersionOf("7.1.0.tsrs12"))
+        assertEquals("7.2.0-dev.20270101.1", EffectTsrsLocator.typeScriptVersionOf("7.2.0-dev.20270101.1.tsrs3"))
+        assertNull(EffectTsrsLocator.typeScriptVersionOf("7.1.0-beta"))
+        val order = EffectTsrsLocator.versionOrder
+        assertTrue(order.compare("7.1.0-beta.tsrs10", "7.1.0-beta.tsrs9") > 0)
+        assertTrue(order.compare("7.1.0-beta.tsrs2", "0.25.0-ts7.1.0-beta") > 0)
+        assertTrue(order.compare("7.1.0.tsrs1", "7.1.0-beta.tsrs9") > 0)
+        assertTrue(order.compare("7.1.1-beta.tsrs1", "7.1.0.tsrs9") > 0)
+        assertTrue(order.compare("7.2.0-dev.20270101.10.tsrs1", "7.2.0-dev.20270101.9.tsrs1") > 0)
+        assertTrue(order.compare("7.2.0-rc.tsrs1", "7.2.0-beta.tsrs9") > 0)
+    }
+
+    fun testPicksTheNewestTsrsBuildShippedInTheEffectTsgoPackage() {
+        val workspace = Files.createTempDirectory("effect-tsrs-builds")
+        try {
+            val artifacts = workspace.resolve("node_modules/@effect/tsgo-linux-x64/artifacts/tsrs")
+            artifact(artifacts.resolve("7.1.0-beta.tsrs2"))
+            artifact(artifacts.resolve("7.1.0-beta.tsrs4"))
+            val newest = artifact(artifacts.resolve("7.1.0-beta.tsrs10"))
+            val found = EffectTsrsLocator.find(workspace, null, TsrsPlatform("linux", "x64")).single()
+            assertEquals(newest.resolve("tsrs"), found.executable)
+            assertEquals("7.1.0-beta", found.typeScriptVersion)
+            assertEquals("7.1.0-beta.tsrs10", found.tsrsVersion)
+            assertTrue(found.effectPatched)
+        } finally {
+            workspace.toFile().deleteRecursively()
+        }
+    }
+
     fun testPrefersTheStockOriginalOverAPatchedWorkspaceTsrs() {
         val packageRoot = tsrsPackage(root.resolve("workspace/node_modules/@tsrs/linux-x64-gnu"))
         Files.writeString(packageRoot.resolve("tsrs.original"), "stock")

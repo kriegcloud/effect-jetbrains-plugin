@@ -35,9 +35,9 @@ with `DirectoryLock$CannotActivateException` / exit code 6. Confirm no sandbox I
 and delete those files before the release command. Every sandbox boot also gets its own
 `XDG_CONFIG_HOME` under `build/sandbox-xdg/config`, so the IDE's `plasmashell --version` desktop
 probe cannot touch the host Plasma configuration.
-Plugin Verifier targets WebStorm stable `262.11879.105`, WebStorm 2026.3 GA `263.7307.202`, and
-IntelliJ IDEA Ultimate 2026.3 GA `263.7307.200` (`pluginVerifierIntelliJIdeaVersion`). The declared
-`gradleVersion` matches the `9.9.1` wrapper.
+Plugin Verifier targets WebStorm stable `262.12573.63`, WebStorm 2026.3.1 RC `263.8311.103`, and
+IntelliJ IDEA Ultimate 2026.3.1 RC `263.8311.100` (`pluginVerifierIntelliJIdeaVersion`). The declared
+`gradleVersion` matches the `9.9.3` wrapper.
 
 Verifier pins must track the current release: bundled libraries can change within a platform line.
 The move to `263.4732.x` exposed lsp4j 1.0.0's `Diagnostic.getMessage()` return-type change from
@@ -64,7 +64,7 @@ node scripts/verify-real-tsgo-lsp.mjs --binary /path/to/native/tsc --only fix-al
 
 The verifier copies its fixtures to temporary directories and installs the validated
 `typescript@7.0.2` package (`gitHead` `2bd066d87f5bafd315be9f40889d0a60b9e58e0b`) plus
-`effect@4.1.2`. The recorded published native target is `@effect/tsgo@0.67.4`. It does not
+`effect@4.2.0`. The recorded published native target is `@effect/tsgo@0.74.3`. It does not
 install `@effect/language-service`: that string is the `compilerOptions.plugins[].name` consumed by
 the language service already compiled into `@effect/tsgo`.
 
@@ -84,32 +84,34 @@ that name a local `@stability`-tagged export as `module#exportName`. The 0.54.1 
 `Replace with Effect.tap`), expect the default-on `schemaClassMissingBrand` suggestions,
 `schemaClassObjectLiteral` warning, and `errorPayloadShadowsName` suggestion, and enable
 `preferEffectArray`, `preferEffectRecord`, `preferSchemaTaggedError`, and `apiStabilityLeak` through
-`diagnosticSeverity`, expecting warnings with suppression actions only. The rule-name snapshot at
+`diagnosticSeverity`, expecting warnings with suppression actions only.
 The 0.67.4 cases apply `Replace with Effect.as` (`mapConstToAs`) and
-`Replace with Effect.flatten` (`flatMapIdentityToFlatten`). The rule-name snapshot at
-`src/test/testData/tsgo/rule-names-0.67.4.json` comes from release tag `bf34a20a`; a Kotlin test checks
-completion against all 147 names, including now-published `preferEffectString`. All five lanes also
+`Replace with Effect.flatten` (`flatMapIdentityToFlatten`). The 0.74.3 cases apply
+`Replace with Effect.zipWith` (`flatMapMapToZipWith`) and expect `onExitFailureToOnError` with
+suppression actions only. The rule-name snapshot at
+`src/test/testData/tsgo/rule-names-0.74.3.json` comes from release tag `a979877e`; a Kotlin test checks
+completion against all 155 names. All five lanes also
 pass against the packaged beta TypeScript compiler and tsrs with workspace TypeScript 7.0.2 and
-Effect 4.1.2. tsrs can be tried through `MANUAL` mode; managed selection remains unchanged.
+Effect 4.2.0. tsrs can be tried through `MANUAL` mode; managed selection remains unchanged.
 
 The runtime companion probe exercises the plugin's actual injected instrumentation:
 
 ```bash
 node scripts/verify-instrumentation.mjs
-node scripts/verify-instrumentation.mjs --effect 4.1.2
+node scripts/verify-instrumentation.mjs --effect 4.2.0
 ```
 
-By default it installs exact Effect `4.0.0-rc.112`, `4.0.0-rc.115`, `4.0.1`, `4.0.5`, and `4.1.2` in separate temporary
+By default it installs exact Effect `4.0.0-rc.112`, `4.0.0-rc.115`, `4.0.1`, `4.0.5`, `4.1.2`, and `4.2.0` in separate temporary
 workspaces copied from [`smoke-app`](../src/test/testData/fixtures/runtime/smoke-app/). It checks
 inner-to-outer span stacks, source locations, pause-on-defect reveal state, current/alive fibers,
 and interruption. Structural controls exercise legacy v3/older-v4 fields and cache precedence;
-the real rc.115, 4.0.1, 4.0.5, and 4.1.2 negative controls prove the removed fields are absent. The fixture imports
+the real rc.115, 4.0.1, 4.0.5, 4.1.2, and 4.2.0 negative controls prove the removed fields are absent. The fixture imports
 DevTools from `effect/devtools`; for releases that predate that path (before rc.118) the verifier
 rewrites its temporary copy to `effect/unstable/devtools`. The `--effect` option takes
 a comma-separated list of exact versions. Network access to npm is required; Node 22+ supplies the
 global WebSocket used by the runtime fixture.
 
-The same fixture app pins `effect@4.1.2` and `typescript@7.0.2` for manual smoke, with
+The same fixture app pins `effect@4.2.0` and `typescript@7.0.2` for manual smoke, with
 `index.mjs` (DevTools client, nested spans, metrics, periodic failures, defect loop, and an
 interruptible `Effect.never` fiber), `example.ts`, and
 [`SMOKE_CHECKLIST.md`](../src/test/testData/fixtures/runtime/smoke-app/SMOKE_CHECKLIST.md). To run it:
@@ -185,7 +187,7 @@ Use the resulting Effect-patched native binary path in `MANUAL` mode. Current pu
 `artifacts/typescript/<version>/`; 0.32.0–0.51.x shipped every build under `artifacts/` with
 `lib/tsc` as a compatibility copy of `latest`; 0.19.0–0.31.x called their binaries `lib/tsc` and
 `lib/tsc-next` (0.26.0 replaced their per-binary JSON metadata with `lib/upstream.json`), and older
-source builds may still produce `tsgo`. Version 0.67.4 retains the schema-5 component manifest and
+source builds may still produce `tsgo`. Version 0.74.3 retains the schema-5 component manifest and
 TypeScript provider metadata; since 0.48.0 each compiler needs the `lib.*.d.ts` files shipped
 beside it, so point `--binary` at the executable inside an intact extracted package rather than a
 lone copied file. This is the route
@@ -213,7 +215,7 @@ Run the published diagnostics CLI fixture check with Node 22+ and network access
 node scripts/verify-tsgo-diagnostics-cli.mjs
 ```
 
-The script installs exact `@effect/tsgo@0.67.4`, `typescript@7.0.2`, and `effect@4.1.2`
+The script installs exact `@effect/tsgo@0.74.3`, `typescript@7.0.2`, and `effect@4.2.0`
 pins in a temporary workspace, copies all five LSP fixtures, and checks JSON diagnostics against
 their known rule counts. It verifies directive suppression and the one-line `schemaSync` opt-in,
 then compares every fixture's diagnostic occurrences with a fresh LSP diagnostic pull using

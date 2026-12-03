@@ -795,10 +795,29 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
       diagnosticsForRule(diagnostics, "mapConstToAs")[0], "Replace with Effect.as")
     const flattenEdits = await quickFixForDiagnostic(client, uri,
       diagnosticsForRule(diagnostics, "flatMapIdentityToFlatten")[0], "Replace with Effect.flatten")
+    // Published between 0.68.0 and 0.74.3: default-on suggestions, one with a rewrite and one without.
+    for (const rule of ["flatMapMapToZipWith", "onExitFailureToOnError"]) {
+      const found = diagnosticsForRule(diagnostics, rule)
+      assert(found.length === 1 && found[0].severity === 4,
+        `Expected one ${rule} suggestion (published since @effect/tsgo 0.68.0–0.74.3): ${JSON.stringify(found)}`)
+    }
+    const zipWithEdits = await quickFixForDiagnostic(client, uri,
+      diagnosticsForRule(diagnostics, "flatMapMapToZipWith")[0], "Replace with Effect.zipWith")
+    const onErrorActions = await client.request("textDocument/codeAction", {
+      textDocument: { uri },
+      range: diagnosticsForRule(diagnostics, "onExitFailureToOnError")[0].range,
+      context: { diagnostics: diagnosticsForRule(diagnostics, "onExitFailureToOnError"), only: ["quickfix"] },
+    })
+    assert(
+      onErrorActions.length === 2 && onErrorActions.every((action) => action.title.startsWith("Disable onExitFailureToOnError for ")),
+      `Expected only suppression actions for onExitFailureToOnError: ${JSON.stringify(onErrorActions)}`,
+    )
     const fixedText = applyTextEdits(text, [
       ...someEdits, ...noneEdits, ...mappingEdits, ...catchTagEdits, ...andThenEdits, ...yieldNowEdits, ...tapEdits,
-      ...asEdits, ...flattenEdits,
+      ...asEdits, ...flattenEdits, ...zipWithEdits,
     ])
+    assert(/zippedResult = Effect\.zipWith\(zipLeft, zipRight, \(count, label\) =>/.test(fixedText),
+      "Expected nested flatMap/map to become Effect.zipWith after fix (published since @effect/tsgo 0.73.0)")
     assert(/constantResult = Effect\.succeed\(1\)\.pipe\(Effect\.as\("done"\)\)/.test(fixedText),
       "Expected constant mapping to become Effect.as after fix (published since @effect/tsgo 0.55.0–0.67.4)")
     assert(/flattenedResult = Effect\.succeed\(Effect\.succeed\(1\)\)\.pipe\(Effect\.flatten\)/.test(fixedText),
@@ -822,7 +841,8 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
       diagnosticsForRule(candidate, "effectSleepZeroToYieldNow").length === 0 &&
       diagnosticsForRule(candidate, "flatMapToTap").length === 0 &&
       diagnosticsForRule(candidate, "mapConstToAs").length === 0 &&
-      diagnosticsForRule(candidate, "flatMapIdentityToFlatten").length === 0)
+      diagnosticsForRule(candidate, "flatMapIdentityToFlatten").length === 0 &&
+      diagnosticsForRule(candidate, "flatMapMapToZipWith").length === 0)
     // This workspace deliberately includes invalid examples for other diagnostics. Preserve
     // those baseline errors while proving the new rewrites introduce none of their own.
     const errorSignatures = (items) => items.filter((diagnostic) => diagnostic.severity === 1)
@@ -1328,10 +1348,10 @@ async function main() {
   }
 
   // typescript@7.0.2 has gitHead 2bd066d87f5bafd315be9f40889d0a60b9e58e0b,
-  // matching the native backend used for the recorded @effect/tsgo@0.67.4 smoke.
+  // matching the native backend used for the recorded @effect/tsgo@0.74.3 smoke.
   // effect is pinned to the exact release current at refresh kickoff so the verifier does not drift
   // when the dist-tag advances.
-  const workspaceDependencies = ["typescript@7.0.2", "effect@4.1.2"]
+  const workspaceDependencies = ["typescript@7.0.2", "effect@4.2.0"]
   const result = {}
 
   if (only === "all" || only === "healthy") {
