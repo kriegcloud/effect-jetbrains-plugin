@@ -101,6 +101,7 @@
   "overriddenSchemaConstructor",
   "preferBarrelImport",
   "preferEffectArray",
+  "preferEffectNumber",
   "preferEffectRecord",
   "preferEffectString",
   "preferNamespaceImport",

@@ -111,7 +111,7 @@ class EffectDiagnosticDirectiveCompletionContributor : CompletionContributor() {
             "multipleCatchTag", "multipleEffectProvide", "nestedEffectGenYield", "newPromise", "newSchemaClass",
             "nodeBuiltinImport", "nonObjectEffectServiceType", "obsoleteMatchImport", "obsoleteSchemaImport",
             "onExitFailureToOnError", "optionMatchToFromOption", "outdatedApi", "overriddenSchemaConstructor",
-            "preferBarrelImport", "preferEffectArray", "preferEffectRecord", "preferEffectString",
+            "preferBarrelImport", "preferEffectArray", "preferEffectNumber", "preferEffectRecord", "preferEffectString",
             "preferNamespaceImport", "preferSchemaOverJson", "preferSchemaTaggedError", "preferSchemaTypeProperty",
             "preferSucceedSomeOrNone", "preferTypedSchemaDecoder", "preferUnsafeConstructor", "processEnv",
             "processEnvInEffect", "promiseAllInEffect", "promiseInEffectSuccess", "promiseRaceInEffect",
