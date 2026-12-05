@@ -23,3 +23,7 @@ executables. The diagnostics CLI and LSP multisets agree across all five fixture
 workspaces. The 4.2.0 instrumentation probe passed. The local 0.1.15 ZIP passed
 archive integrity verification (5,559,073 bytes, SHA-256
 `49894ff0e6fbdff04be1a74cc45105d36d4a01e8af1ae30256370fef326b737c`).
+
+Plugin Verifier reported Compatible for WS-262.12573.63, WS-263.8311.103 and
+IU-263.8311.190. The Qodana Community JVM image also advances from 2026.1 to
+2026.3. The native inference guard is tracked in Effect-TS/tsgo#1168.
