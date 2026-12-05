@@ -317,13 +317,13 @@ Current servers require the tsconfig options above:
 
 ### Recorded Real-Binary Smoke
 
-On December 3, 2026, the real-binary verifier was run against the matching native Linux x64 npm binary
+On December 5, 2026, the real-binary verifier was run against the matching native Linux x64 npm binary
 for `@effect/tsgo@0.76.0`; fixture workspaces install the validated `typescript@7.0.2` package
 (`gitHead` `2bd066d87f5bafd315be9f40889d0a60b9e58e0b`, confirmed identical to the tarball's
 `lib/upstream.json` `typescript.latest` component) and the explicit `effect@4.2.0` release.
 All five lanes (`healthy`, `failing`, `new-diagnostics`, `diagnostic-directives`, `fix-all`) passed
-against `lib/tsc` (7.0.2), `artifacts/typescript/7.1.0-beta/tsc`, and
-`artifacts/tsrs/7.1.0-beta.tsrs7/tsrs`, with those same workspace dependencies. tsrs is the Rust
+against `lib/tsc` (7.0.2), `artifacts/typescript/7.1.0-beta/tsc`,
+`artifacts/typescript/7.1.1-rc/tsc`, and `artifacts/tsrs/7.1.0-beta.tsrs9/tsrs`, with those same workspace dependencies. tsrs is the Rust
 port (`oxc-project/tsrs`) of TypeScript 7.1, with Effect patches; it can be tried through `MANUAL`
 mode and is not a managed selection. Interactive qualification remains follow-up work.
 
@@ -367,7 +367,7 @@ Observed through LSP:
   `strictEffectProvide` and `floatingEffect` findings, then surfaced them again when re-enabled.
   The next-line `schemaSync:warning` directive enabled exactly one warning and did not affect the
   default-off examples before or after it.
-- The published `0.74.3` compilers advertise inlay hints, semantic tokens, and pull diagnostics,
+- The published `0.76.0` compilers advertise inlay hints, semantic tokens, and pull diagnostics,
   with no `executeCommandProvider`. The local Mermaid action uses the encoded Layer hover link
   when no command bridge is advertised; manual IDE/editor validation remains follow-up work.
 

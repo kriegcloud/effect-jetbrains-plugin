@@ -79,7 +79,7 @@ subsequent development on main. See the refresh report for the pipe inference ca
 
 ### Published `@effect/tsgo` 0.74.3
 
-The refresh target is `@effect/tsgo@0.74.3`; release tag and recorded source pin both resolve to
+The December 3 refresh used the `@effect/tsgo@0.74.3` release tag and source pin
 `a979877e4e5797326e69b9d4c53a32f95ed93982`. Upstream `main` was one commit ahead at the check
 (`9c964e34`, the unpublished 0.74.4 version commit). The published linux-x64 package was inspected
 directly:
@@ -163,8 +163,7 @@ nothing to correct. The rule is unchanged between 0.67.4 and upstream `main` at 
 
 ### Effect v4 4.2.0
 
-The LSP and runtime fixtures pin `effect@4.2.0`; its Git release tag and recorded source pin both
-resolve to `b16fde22dd9ade441a56c0b05006b171cf3a31a8` (556 commits after 4.1.2). 4.2.0 adds the
+The fixtures use the published `effect@4.2.0`. Its release tag and the December 3 source pin resolve to `b16fde22dd9ade441a56c0b05006b171cf3a31a8` (556 commits after 4.1.2). The December 5 reference is 77 commits ahead at `61f5f286`. 4.2.0 adds the
 `effect/ui` modules, which the plugin does not read.
 
 Across the delta the four files under `packages/effect/src/devtools` are unchanged, so the JSON
