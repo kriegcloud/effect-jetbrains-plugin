@@ -4,7 +4,7 @@
 
 - A supported JetBrains IDE:
   - WebStorm `2026.2` (stable, `262.12573.63`) or `2026.3` (`263.8311.103`, 2026.3.1 RC)
-  - IntelliJ IDEA Ultimate `2026.3` (verifier target `263.8311.100`, 2026.3.1 RC)
+  - IntelliJ IDEA Ultimate `2026.3` (verifier target `263.8311.190`, 2026.3.1)
 - A Java 25 toolchain for local builds against the `262.*` platform line (the compatibility range
   spans `262`–`263.*`).
 - A project with supported TypeScript or JavaScript files:

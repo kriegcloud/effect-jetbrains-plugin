@@ -36,7 +36,7 @@ and delete those files before the release command. Every sandbox boot also gets 
 `XDG_CONFIG_HOME` under `build/sandbox-xdg/config`, so the IDE's `plasmashell --version` desktop
 probe cannot touch the host Plasma configuration.
 Plugin Verifier targets WebStorm stable `262.12573.63`, WebStorm 2026.3.1 RC `263.8311.103`, and
-IntelliJ IDEA Ultimate 2026.3.1 RC `263.8311.100` (`pluginVerifierIntelliJIdeaVersion`). The declared
+IntelliJ IDEA Ultimate 2026.3.1 `263.8311.190` (`pluginVerifierIntelliJIdeaVersion`). The declared
 `gradleVersion` matches the `9.9.3` wrapper.
 
 Verifier pins must track the current release: bundled libraries can change within a platform line.

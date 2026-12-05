@@ -17,3 +17,9 @@ array factory an explicit element type allows the same pipeline to type-check.
 Gradle 9.9.3 and all five library coordinates already match their latest releases.
 Qodana 2026.3.2 landed in #78. Kotlin 2.5.0, checkout v7, download-artifact v8
 and the IDEA verifier target advance in this refresh.
+
+The 0.76.0 real-server probes passed on the packaged stable, beta, RC and tsrs9
+executables. The diagnostics CLI and LSP multisets agree across all five fixture
+workspaces. The 4.2.0 instrumentation probe passed. The local 0.1.15 ZIP passed
+archive integrity verification (5,559,073 bytes, SHA-256
+`49894ff0e6fbdff04be1a74cc45105d36d4a01e8af1ae30256370fef326b737c`).

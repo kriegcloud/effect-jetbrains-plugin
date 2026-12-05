@@ -17,3 +17,5 @@ It compares errors as a multiset of code and message, ignoring shifted positions
 This is a native LSP protocol regression, implemented in the JavaScript verifier.
 It does not execute Kotlin's `runFixAllPasses`; production orchestration remains
 covered separately by `EffectFixAllPassesTest`.
+
+`pipe-inference.ts` covers the rejected `missedPipeableOpportunity` conversion. Its untyped empty fallback makes the converted filter infer an element type of `never`. The standalone action is rolled back once.

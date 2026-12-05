@@ -1331,6 +1331,10 @@ async function verifyFixAllSafetyCases(workspacePath) {
         assert(rollbacks === 1 && rejected === 1 && applied === 0 && remaining === initial && text === original,
           "Harmful standalone fix must be rejected once and fully restored")
       }
+      if (testCase.file === "pipe-inference.ts") {
+        const codes = new Set([...rejectedErrors].map(signature => JSON.parse(signature)[0]))
+        assert(codes.has(2345) && codes.has(2339), "Expected the pipe inference and callback property errors")
+      }
       assert(pulls > passes, `${testCase.file}: expected repeated validation pulls`)
       results.push({ ...testCase, initial, remaining, passes, applied, rejected, rollbacks, validationPulls: pulls, rejectedErrors: [...rejectedErrors].map(JSON.parse), fixTitle })
       client.notify("textDocument/didClose", { textDocument: { uri } })

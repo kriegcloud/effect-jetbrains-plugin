@@ -41,7 +41,7 @@ The current plugin baseline is:
 | --- | --- | --- |
 | WebStorm `2026.2` (stable) | Primary target | The compile target is the pinned `262.12573.63` stable build; `runIde` and verifier coverage run against it. |
 | WebStorm `2026.3` | Primary target | Plugin Verifier and the `runIdeVerifierWebStorm` sandbox target the pinned `263.8311.103` build (2026.3.1 RC). |
-| IntelliJ IDEA Ultimate `2026.3` | Secondary target | Plugin Verifier targets the pinned `263.8311.100` IDEA build (2026.3.1 RC). |
+| IntelliJ IDEA Ultimate `2026.3` | Secondary target | Plugin Verifier targets the pinned `263.8311.190` IDEA build (2026.3.1). |
 | Unified PyCharm `2025.1+` | Later target | Not a current compatibility promise. |
 | IntelliJ IDEA Community Edition | Unsupported | JetBrains public LSP support is out of scope here. |
 | Android Studio | Unsupported | Not a supported target for this plugin. |

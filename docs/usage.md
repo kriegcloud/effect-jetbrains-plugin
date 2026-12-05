@@ -181,7 +181,7 @@ The 0.67.4 refresh adds applied `Replace with Effect.as` (`mapConstToAs`) and
 rules, including now-published `preferEffectString`; the real-binary fixtures exercise a
 representative subset.
 
-The 0.74.3 refresh adds eight rules, for 155 in completion. Three are suggestions by default:
+Version 0.76.0 adds the opt-in `preferEffectNumber` rule. The 0.74.3 refresh added eight rules, for 155 in completion. Three are suggestions by default:
 `flatMapMapToZipWith` and `flatMapProvideServiceToProvideServiceEffect` (both with a quick fix) and
 `onExitFailureToOnError` (no rewrite). Five are off by default: `forLoopPushToForEach`,
 `missingConcurrencyOption`, `promiseAllInEffect`, `promiseRaceInEffect`, and
