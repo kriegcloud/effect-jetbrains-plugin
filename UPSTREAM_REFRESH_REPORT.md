@@ -21,9 +21,14 @@ and the IDEA verifier target advance in this refresh.
 The 0.76.0 real-server probes passed on the packaged stable, beta, RC and tsrs9
 executables. The diagnostics CLI and LSP multisets agree across all five fixture
 workspaces. The 4.2.0 instrumentation probe passed. The local 0.1.15 ZIP passed
-archive integrity verification (5,559,073 bytes, SHA-256
-`49894ff0e6fbdff04be1a74cc45105d36d4a01e8af1ae30256370fef326b737c`).
+archive integrity verification (5,559,260 bytes, SHA-256
+`f9a7609169c2f0567ff9b5e468dd83457c6a5064dab3939d1e80192f20b4132e`).
 
 Plugin Verifier reported Compatible for WS-262.12573.63, WS-263.8311.103 and
 IU-263.8311.190. The Qodana Community JVM image also advances from 2026.1 to
 2026.3. The native inference guard is tracked in Effect-TS/tsgo#1168.
+
+The Kotlin 2.5.0 compiler targets language and standard library API 2.4 for the
+262 IDE runtime. Four Qodana setter recommendations produce a read-only-property
+compiler error on that SDK. The corresponding setter calls retain local inspection
+exceptions. All other inspections retain the standard profile and zero threshold.

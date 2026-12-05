@@ -182,6 +182,7 @@ class EffectFixAllInFileService(private val project: Project) {
         }
 
         override fun restore(text: String) = onEdt {
+            @Suppress("UsePropertyAccessSyntax") // The 262 SDK exposes a read-only synthetic property.
             command { WriteAction.run<RuntimeException> { document.setText(text) } }
         }
 

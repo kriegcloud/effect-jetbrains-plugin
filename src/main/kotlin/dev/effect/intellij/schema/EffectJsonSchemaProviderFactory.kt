@@ -17,10 +17,13 @@ class EffectJsonSchemaProviderFactory : JsonSchemaProviderFactory {
     override fun getProviders(project: Project): List<JsonSchemaFileProvider> {
         project.getService(EffectSchemaService::class.java).watchSchemaAssociations()
         val scope = GlobalSearchScope.projectScope(project)
-        val files = (FilenameIndex.getVirtualFilesByName("tsconfig.json", scope) +
-            FilenameIndex.getVirtualFilesByName("jsconfig.json", scope) +
-            listOfNotNull(project.guessProjectDir()?.findChild("tsconfig.json"), project.guessProjectDir()?.findChild("jsconfig.json")))
-            .distinct()
+        val files = buildSet {
+            addAll(FilenameIndex.getVirtualFilesByName("tsconfig.json", scope))
+            addAll(FilenameIndex.getVirtualFilesByName("jsconfig.json", scope))
+            val root = project.guessProjectDir()
+            root?.findChild("tsconfig.json")?.let(::add)
+            root?.findChild("jsconfig.json")?.let(::add)
+        }.toList()
         project.getService(EffectSchemaService::class.java).observeConfigs(files)
         return files.map { config ->
             object : JsonSchemaFileProvider {
