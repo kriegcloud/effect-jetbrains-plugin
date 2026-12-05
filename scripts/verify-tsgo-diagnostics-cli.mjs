@@ -7,7 +7,7 @@ import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const fixturesRoot = fileURLToPath(new URL("../src/test/testData/fixtures/lsp/", import.meta.url))
-const dependencies = ["@effect/tsgo@0.74.3", "typescript@7.0.2", "effect@4.2.0"]
+const dependencies = ["@effect/tsgo@0.76.0", "typescript@7.0.2", "effect@4.2.0"]
 // Baselines from verify-real-tsgo-lsp.mjs, before that lane applies any quick fixes.
 // Additional findings are compared against a live LSP pull below.
 const expected = {

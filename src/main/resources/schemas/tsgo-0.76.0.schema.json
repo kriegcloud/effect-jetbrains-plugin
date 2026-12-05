@@ -1725,7 +1725,7 @@
                               },
                               "pipeableMinArgCount": {
                                 "default": 2,
-                                "description": "Minimum number of contiguous pipeable transformations to trigger missedPipeableOpportunity.",
+                                "description": "Minimum number of contiguous nested calls (unary, curried, data-first or data-last) to trigger missedPipeableOpportunity.",
                                 "minimum": 1,
                                 "type": "integer"
                               },
@@ -2874,6 +2874,11 @@
           "default": "off",
           "description": "Suggests Effect Array APIs for native array member references, with semantic caveats"
         },
+        "preferEffectNumber": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Suggests effect/Number APIs for hand-written numeric code: clamp, round, sums and products, steps, comparators, range checks and safe division"
+        },
         "preferEffectRecord": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "off",
@@ -3369,7 +3374,7 @@
         },
         "pipeableMinArgCount": {
           "default": 2,
-          "description": "Minimum number of contiguous pipeable transformations to trigger missedPipeableOpportunity.",
+          "description": "Minimum number of contiguous nested calls (unary, curried, data-first or data-last) to trigger missedPipeableOpportunity.",
           "minimum": 1,
           "type": "integer"
         },
@@ -3520,7 +3525,7 @@
           "type": "array"
         },
         "pipeableMinArgCount": {
-          "description": "Minimum number of contiguous pipeable transformations to trigger missedPipeableOpportunity.",
+          "description": "Minimum number of contiguous nested calls (unary, curried, data-first or data-last) to trigger missedPipeableOpportunity.",
           "minimum": 1,
           "type": "integer"
         },

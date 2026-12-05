@@ -71,6 +71,18 @@ class EffectFixAllPassesTest {
     }
 
     @Test
+    fun rejectsASingleHarmfulSiteAfterOneAttempt() {
+        val session = FakeSession("B") { "broken" }
+
+        val result = runFixAllPasses(request, URI, session)
+
+        assertEquals("B", session.text)
+        assertEquals(1, result.passes)
+        assertEquals(1, result.rejectedFixes)
+        assertEquals(1, session.restores.size)
+    }
+
+    @Test
     fun keepsPreExistingErrorsOutOfTheComparison() {
         val session = FakeSession("broken B") { "ok" }
 

@@ -134,7 +134,7 @@ the server behaviour this depends on.
 
 ### Current TSGO Smoke Targets
 
-The current recorded real-binary smoke target is `@effect/tsgo@0.74.3` with
+The current recorded real-binary smoke target is `@effect/tsgo@0.76.0` with
 `typescript@7.0.2` (`gitHead` `2bd066d87f5bafd315be9f40889d0a60b9e58e0b`) and
 `effect@4.2.0`. In addition to the existing
 `catchToOrElseSucceed`, `redundantOrDie`, `schemaNumber`, `newSchemaClass`, `catchToIgnore`
@@ -229,7 +229,7 @@ workspace configuration only when explicitly set, and they override duplicate ra
 For files named exactly `tsconfig.json` or `jsconfig.json`, the plugin supplies JSON-schema
 completion and validation, including the `@effect/language-service` entry. Each config uses the
 nearest ancestor directory containing `node_modules/@effect/tsgo/schema.json`; if none is found,
-it uses the bundled **0.74.3** schema. An older installed workspace package can therefore change
+it uses the bundled **0.76.0** schema. An older installed workspace package can therefore change
 which options completion and validation recognize. Explicit `$schema` declarations still follow
 the IDE's normal schema-selection rules.
 
@@ -318,7 +318,7 @@ Current servers require the tsconfig options above:
 ### Recorded Real-Binary Smoke
 
 On December 3, 2026, the real-binary verifier was run against the matching native Linux x64 npm binary
-for `@effect/tsgo@0.74.3`; fixture workspaces install the validated `typescript@7.0.2` package
+for `@effect/tsgo@0.76.0`; fixture workspaces install the validated `typescript@7.0.2` package
 (`gitHead` `2bd066d87f5bafd315be9f40889d0a60b9e58e0b`, confirmed identical to the tarball's
 `lib/upstream.json` `typescript.latest` component) and the explicit `effect@4.2.0` release.
 All five lanes (`healthy`, `failing`, `new-diagnostics`, `diagnostic-directives`, `fix-all`) passed

@@ -113,7 +113,7 @@ internal fun runFixAllPasses(
         }
         if (introducesErrors(errorsBefore, errorSignatures(after))) {
             session.restore(text)
-            if (!oneAtATime) {
+            if (batch.size > 1) {
                 // Only a one-fix pass identifies the culprit: retry the batch one site at a time.
                 oneAtATime = true
             } else {

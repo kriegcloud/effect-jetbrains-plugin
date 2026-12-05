@@ -64,7 +64,7 @@ node scripts/verify-real-tsgo-lsp.mjs --binary /path/to/native/tsc --only fix-al
 
 The verifier copies its fixtures to temporary directories and installs the validated
 `typescript@7.0.2` package (`gitHead` `2bd066d87f5bafd315be9f40889d0a60b9e58e0b`) plus
-`effect@4.2.0`. The recorded published native target is `@effect/tsgo@0.74.3`. It does not
+`effect@4.2.0`. The recorded published native target is `@effect/tsgo@0.76.0`. It does not
 install `@effect/language-service`: that string is the `compilerOptions.plugins[].name` consumed by
 the language service already compiled into `@effect/tsgo`.
 
@@ -89,8 +89,8 @@ The 0.67.4 cases apply `Replace with Effect.as` (`mapConstToAs`) and
 `Replace with Effect.flatten` (`flatMapIdentityToFlatten`). The 0.74.3 cases apply
 `Replace with Effect.zipWith` (`flatMapMapToZipWith`) and expect `onExitFailureToOnError` with
 suppression actions only. The rule-name snapshot at
-`src/test/testData/tsgo/rule-names-0.74.3.json` comes from release tag `a979877e`; a Kotlin test checks
-completion against all 155 names. All five lanes also
+`src/test/testData/tsgo/rule-names-0.76.0.json` comes from release tag `5b64c147`; a Kotlin test checks
+completion against all 156 names. All five lanes also
 pass against the packaged beta TypeScript compiler and tsrs with workspace TypeScript 7.0.2 and
 Effect 4.2.0. tsrs can be tried through `MANUAL` mode; managed selection remains unchanged.
 
@@ -215,7 +215,7 @@ Run the published diagnostics CLI fixture check with Node 22+ and network access
 node scripts/verify-tsgo-diagnostics-cli.mjs
 ```
 
-The script installs exact `@effect/tsgo@0.74.3`, `typescript@7.0.2`, and `effect@4.2.0`
+The script installs exact `@effect/tsgo@0.76.0`, `typescript@7.0.2`, and `effect@4.2.0`
 pins in a temporary workspace, copies all five LSP fixtures, and checks JSON diagnostics against
 their known rule counts. It verifies directive suppression and the one-line `schemaSync` opt-in,
 then compares every fixture's diagnostic occurrences with a fresh LSP diagnostic pull using

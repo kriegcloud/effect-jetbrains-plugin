@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.15]
+
+- Fix all rejects a lone unsafe edit after one attempt. A conversion involving an empty array and a non-empty tuple could otherwise appear and disappear twice.
+- Refreshed the tsconfig schema, directive completion and real-server probes to `@effect/tsgo@0.76.0`. Completion now includes `preferEffectNumber`.
+
 ## [0.1.14]
 
 - Fixed `Use tsrs (TypeScript 7.1) for WebStorm TypeScript` finding no tsrs with current packages. tsrs changed its version scheme from `0.25.0-ts7.1.0-beta` to `7.1.0-beta.tsrs2`, and the plugin read the TypeScript version only from the old `-ts<version>` suffix. That affected a workspace with `@effect/tsgo` 0.68 or later, a current `tsrs` package, or the managed `@effect/tsgo` cache. Both schemes are now read. `@effect/tsgo` 0.72 and later ship several tsrs builds in one package; the plugin picks the highest build number (`tsrs10` after `tsrs9`).

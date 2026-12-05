@@ -1175,6 +1175,7 @@ async function verifyFixAllSafetyCases(workspacePath) {
   const workspaceUri = pathToFileURL(workspacePath).href
   const client = new LspClient(binary, ["--lsp", "--stdio"], workspacePath)
   const cases = [
+    { file: "pipe-inference.ts", rule: "missedPipeableOpportunity", outcome: "rejected" },
     { file: "nested.ts", rule: "unnecessaryPipeChain", outcome: "converged" },
     { file: "collision.ts", rule: "yieldInCallArgument", outcome: "recovered" },
     { file: "harmful.ts", rule: "catchAllToMapError", outcome: "rejected" },
@@ -1308,7 +1309,7 @@ async function verifyFixAllSafetyCases(workspacePath) {
           assert(!addsErrors(diagnostics, restored), `${testCase.file}: rollback left new errors`)
           assert(diagnosticsForRule(restored, testCase.rule).length === diagnosticsForRule(diagnostics, testCase.rule).length,
             `${testCase.file}: rollback did not restore rule diagnostics`)
-          if (sequential) {
+          if (batch.length === 1) {
             skipped.add(batch[0].key)
             rejected += 1
           }
@@ -1327,8 +1328,8 @@ async function verifyFixAllSafetyCases(workspacePath) {
       } else if (testCase.outcome === "recovered") {
         assert(rollbacks >= 1 && applied >= 2 && remaining === 0, "Name collision must roll back the batch and converge sequentially")
       } else {
-        assert(rollbacks >= 2 && rejected === 1 && applied === 0 && remaining === initial && text === original,
-          "Harmful standalone fix must be retried alone, rejected, and fully restored")
+        assert(rollbacks === 1 && rejected === 1 && applied === 0 && remaining === initial && text === original,
+          "Harmful standalone fix must be rejected once and fully restored")
       }
       assert(pulls > passes, `${testCase.file}: expected repeated validation pulls`)
       results.push({ ...testCase, initial, remaining, passes, applied, rejected, rollbacks, validationPulls: pulls, rejectedErrors: [...rejectedErrors].map(JSON.parse), fixTitle })
@@ -1348,7 +1349,7 @@ async function main() {
   }
 
   // typescript@7.0.2 has gitHead 2bd066d87f5bafd315be9f40889d0a60b9e58e0b,
-  // matching the native backend used for the recorded @effect/tsgo@0.74.3 smoke.
+  // matching the native backend used for the recorded @effect/tsgo@0.76.0 smoke.
   // effect is pinned to the exact release current at refresh kickoff so the verifier does not drift
   // when the dist-tag advances.
   const workspaceDependencies = ["typescript@7.0.2", "effect@4.2.0"]

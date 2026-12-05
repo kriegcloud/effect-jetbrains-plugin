@@ -56,7 +56,7 @@ project-managed TypeScript binaries.
 | --- | --- | --- |
 | `MANUAL` | You already manage the binary yourself, or want no plugin-managed download | An executable Effect-patched native `tsc` or legacy `tsgo` path |
 | `LATEST` | You want the newest published `@effect/tsgo` for your platform | Network access to npm and a supported workspace native TypeScript package whose `gitHead` exactly matches packaged binary metadata |
-| `PINNED` | You need a stable version across projects or teammates | An exact `@effect/tsgo` version (for example `0.74.3`), network access to npm, and a supported workspace native TypeScript package whose `gitHead` exactly matches packaged binary metadata |
+| `PINNED` | You need a stable version across projects or teammates | An exact `@effect/tsgo` version (for example `0.76.0`), network access to npm, and a supported workspace native TypeScript package whose `gitHead` exactly matches packaged binary metadata |
 
 The plugin validates pinned versions, manual paths, JSON fields, the runtime server port, and the
 metrics polling interval before applying settings.
@@ -91,7 +91,7 @@ ancestor `node_modules` (nearest first), and an exact `@effect/tsgo` specifier i
 `package.json`. Selecting `PINNED` with an empty field fills in the nearest detected version, so the
 IDE runs the same release as the project's CLI. The `Select…` entry opens a file chooser; pick an
 `@effect/tsgo` package directory (or its `package.json`) to pin that package's version. You can
-still type any exact npm version. The field accepts only exact versions such as `0.74.3`: a path,
+still type any exact npm version. The field accepts only exact versions such as `0.76.0`: a path,
 range, or URL is rejected before anything is downloaded, because `PINNED` always fetches from npm.
 To run a binary that is already on disk, use `MANUAL` and point it at the executable (for example
 `node_modules/@effect/tsgo-linux-x64/lib/tsc`).
