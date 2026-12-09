@@ -82,7 +82,7 @@ class EffectFixAllApplyPathTest : BasePlatformTestCase() {
         ))
         val responses = ArrayDeque<Any>(listOf(
             report(diagnostic), fix("1"), report(diagnostic), fix("2"), report(diagnostic),
-            fix("3"), report(diagnostic, error), fix("3"), report(diagnostic, error),
+            fix("3"), report(diagnostic, error),
         ))
         val client = FakeLspClient(project, FakeDescriptor(project, uri, file.virtualFile)) { responses.removeFirst() }
         val session = EffectFixAllInFileService(project).EditorFixAllSession(

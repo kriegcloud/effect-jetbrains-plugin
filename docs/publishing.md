@@ -8,7 +8,7 @@ This guide tracks the release path for the official JetBrains Marketplace listin
 - Compatibility: WebStorm/IntelliJ Platform `262`–`263.*` (`pluginSinceBuild`/`pluginUntilBuild`).
 - Verifier targets: WebStorm from `platformVersion` (stable `262.*`) and `pluginVerifierWebStormVersion`
   (`263.8311.103`, 2026.3.1 RC), plus IntelliJ IDEA Ultimate from `pluginVerifierIntelliJIdeaVersion`
-  (`263.8311.100`, 2026.3.1 RC).
+  (`263.8311.190`, 2026.3.1).
 - License: MIT.
 - Binary default: `MANUAL`; managed npm downloads are available only after user configuration.
 - Branding: use the Effect name and mark only after Effect maintainer approval.

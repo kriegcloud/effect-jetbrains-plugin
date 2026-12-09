@@ -279,7 +279,7 @@ private fun selfOf(schemaClass: JSClass): EffectSchemaClassSelf {
     if (heritage.hasTypeArgument(name)) {
         return EffectSchemaClassSelf.DECLARED
     }
-    val base = heritage.expression?.withoutParentheses() ?: return EffectSchemaClassSelf.UNKNOWN
+    val base = heritage.expression.withoutParentheses() ?: return EffectSchemaClassSelf.UNKNOWN
     return when {
         factorySpine(base).any { it.hasTypeArgument(name) } -> EffectSchemaClassSelf.DECLARED
         base is JSCallExpression -> absentUnlessSelfIsHandedOn(base, name)

@@ -7,13 +7,13 @@ import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const fixturesRoot = fileURLToPath(new URL("../src/test/testData/fixtures/lsp/", import.meta.url))
-const dependencies = ["@effect/tsgo@0.74.3", "typescript@7.0.2", "effect@4.2.0"]
+const dependencies = ["@effect/tsgo@0.76.0", "typescript@7.0.2", "effect@4.2.0"]
 // Baselines from verify-real-tsgo-lsp.mjs, before that lane applies any quick fixes.
 // Additional findings are compared against a live LSP pull below.
 const expected = {
   "healthy-workspace": {},
   "failing-workspace": { missingStarInYieldEffectGen: 1 },
-  "fix-all-workspace": { missingStarInYieldEffectGen: 3, floatingEffect: 1, newSchemaClass: 1 },
+  "fix-all-workspace": { missingStarInYieldEffectGen: 3, floatingEffect: 1, newSchemaClass: 1, missedPipeableOpportunity: 1 },
   "diagnostic-directives-workspace": { strictEffectProvide: 1, floatingEffect: 2, schemaSync: 1 },
   "new-diagnostics-workspace": {
     floatingEffect: 1, obsoleteSchemaImport: 1, preferSucceedSomeOrNone: 2,

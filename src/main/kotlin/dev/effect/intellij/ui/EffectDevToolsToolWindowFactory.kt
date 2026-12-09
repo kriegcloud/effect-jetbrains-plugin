@@ -76,6 +76,7 @@ class EffectDevToolsToolWindowPanel(private val project: Project) : Disposable {
             ),
             true,
         ).component
+        @Suppress("UsePropertyAccessSyntax") // The 262 SDK exposes a read-only synthetic property.
         setContent(buildContent())
     }
 
@@ -102,12 +103,13 @@ class EffectDevToolsToolWindowPanel(private val project: Project) : Disposable {
                 clientsPanel.component -> clientsPanel.refresh(state)
                 metricsPanel.component -> metricsPanel.refresh(state)
                 tracerPanel.component -> tracerPanel.refresh(state)
-                webTracerPanel?.component -> {
+                else -> {
+                    if (webTracerPanel == null || tabs.selectedComponent !== webTracerPanel.component) return
                     val active = state.clients.firstOrNull { it.id == state.activeClientId }
                     val key = Triple(state.running, active?.id, active?.rootSpans)
                     if (key != webKey) {
                         webKey = key
-                        webTracerPanel?.refresh(state)
+                        webTracerPanel.refresh(state)
                     }
                 }
             }
@@ -324,6 +326,7 @@ internal class TracerTabPanel(
             updateSelectionActions()
         }
         copyButton.addActionListener {
+            @Suppress("UsePropertyAccessSyntax") // The 262 SDK exposes a read-only synthetic property.
             runtimeSelectedText()?.let { CopyPasteManager.getInstance().setContents(StringSelection(it)) }
         }
         revealButton.addActionListener {
@@ -482,6 +485,7 @@ internal class DebugTreePanel(
         tree.addTreeSelectionListener { updateSelectionActions() }
         copyButton.addActionListener {
             selectedEntry()?.let { entry ->
+                @Suppress("UsePropertyAccessSyntax") // The 262 SDK exposes a read-only synthetic property.
                 CopyPasteManager.getInstance().setContents(StringSelection(entry.copyText))
             }
         }
