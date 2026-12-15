@@ -83,8 +83,10 @@ that name a local `@stability`-tagged export as `module#exportName`. The 0.54.1 
 `effectSleepZeroToYieldNow` / `flatMapToTap` edits (`Replace with Effect.yieldNow` /
 `Replace with Effect.tap`), expect the default-on `schemaClassMissingBrand` suggestions,
 `schemaClassObjectLiteral` warning, and `errorPayloadShadowsName` suggestion, and enable
-`preferEffectArray`, `preferEffectRecord`, `preferSchemaTaggedError`, and `apiStabilityLeak` through
-`diagnosticSeverity`, expecting warnings with suppression actions only.
+`preferEffectArray`, `preferEffectRecord`, and `preferSchemaTaggedError` through the tsconfig
+`diagnosticSeverity` option. The fixture enables `apiStabilityLeak` with
+`// @effect-diagnostics apiStabilityLeak:warning`. All four rules report warnings with suppression
+actions only.
 The 0.67.4 cases apply `Replace with Effect.as` (`mapConstToAs`) and
 `Replace with Effect.flatten` (`flatMapIdentityToFlatten`). The 0.74.3 cases apply
 `Replace with Effect.zipWith` (`flatMapMapToZipWith`) and expect `onExitFailureToOnError` with

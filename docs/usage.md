@@ -169,9 +169,11 @@ The 0.54.1 refresh adds published-binary coverage for the fixable `effectSleepZe
 `flatMapToTap` style suggestions (0.52.0, with applied `Replace with Effect.yieldNow` /
 `Replace with Effect.tap` edits), the default-on `schemaClassMissingBrand` suggestion (0.52.0, v4
 only), `errorPayloadShadowsName` suggestion (0.53.0), and `schemaClassObjectLiteral` warning
-(0.54.0), plus four opt-in rules enabled through `diagnosticSeverity` that report with suppression
-actions only: `preferEffectArray` and `preferEffectRecord` (0.52.0, `effect-native` preset),
-`preferSchemaTaggedError` (0.52.0), and `apiStabilityLeak` (0.50.0, v4 only, `maintainers` preset).
+(0.54.0). The fixture enables `preferEffectArray` and `preferEffectRecord` (0.52.0, `effect-native`
+preset) and `preferSchemaTaggedError` (0.52.0) through the tsconfig `diagnosticSeverity` option. It
+enables `apiStabilityLeak` (0.50.0, v4 only, `maintainers` preset) with
+`// @effect-diagnostics apiStabilityLeak:warning`. All four rules report warnings with suppression
+actions only.
 `preferNamespaceImport` and `preferBarrelImport` (0.53.0, off by default) report imports that
 contradict `namespaceImportPackages` / `barrelImportPackages`, which may now also appear in per-file
 `overrides`; they are in completion but not in the fixture.

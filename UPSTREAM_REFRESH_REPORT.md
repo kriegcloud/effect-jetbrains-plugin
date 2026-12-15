@@ -58,3 +58,23 @@ The 263 launch did not reproduce it. Neither launch establishes interactive IDE 
 The remaining Gradle deprecations originate in Kover's configuration visibility calls and
 the IntelliJ Platform instrumentation task's use of Ant. Recheck those plugins before
 a Gradle major upgrade.
+
+### Distribution receipt
+
+The local test build at `2c8d842` is `build/distributions/effect-jetbrains-plugin-0.1.16.zip`
+relative to the repository root. The rebuilt ZIP is 5,574,345 bytes with SHA-256
+`7ccae1ab22f2dfe38f70c13f2cc58e32d0e99a243d4eb40e10b6eb3b480cb3c4`.
+Archive integrity checks passed for the ZIP and all 11 nested JARs. The descriptor
+declares `dev.effect.jetbrains` 0.1.16 for builds 262 through 263.* and the bundled
+schema matches the published 0.78.0 file. The build is unsigned and awaits manual
+installation and interactive testing.
+
+| Local command or check | Exit | Evidence |
+| --- | ---: | --- |
+| `./gradlew clean check buildPlugin verifyPlugin testIdeVerifierWebStorm` | 0 | All three verifier targets compatible |
+| `./gradlew check testIdeVerifierWebStorm buildPlugin` | 0 | Both suites passed after SDK test cleanup with no Kotlin compiler warnings |
+| `./gradlew qodanaScan` with separate host project cache | 0 | Fresh checkout, successful Gradle import (28,643,906-byte log), zero SARIF results |
+| Node LSP, diagnostics CLI, parity tests and instrumentation | 0 | All native targets and runtime versions above passed |
+| Release workflow Python tests | 0 | 16 passed |
+| `timeout 90s` for each sandbox launch | 124 | Both reached plugin loading before the time limit |
+| `unzip -tq` | 0 | No archive errors |
