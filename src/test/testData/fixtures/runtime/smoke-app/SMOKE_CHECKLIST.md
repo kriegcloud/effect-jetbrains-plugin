@@ -8,13 +8,13 @@ fixture with exact **effect 4.2.1** / **typescript 7.0.2**. Keep edits to quick-
 temporary so the original examples remain available for the next pass.
 
 1. **Install and enable (1 min).** Use a ZIP built from the reviewed release commit. Check its
-   plugin version against `gradle.properties` at that commit (currently **0.1.11**), and record
-   the commit, ZIP path, and SHA-256 before installation. With the user's IDE closed, install it
-   through the normal local-plugin flow. Restart WebStorm and confirm Settings → Plugins lists
+   plugin version against `gradle.properties` at that commit, and record
+   the commit, ZIP path, and SHA-256 before installation. In WebStorm, open Settings → Plugins → ⚙ → Install Plugin
+   from Disk and select the ZIP. Restart WebStorm and confirm Settings → Plugins lists
    **Effect TSGO** with that same version, enabled. Open this `smoke-app` directory as a project.
 2. **Dependencies and LSP (2 min).** Run `npm install --no-package-lock` in this directory. Enable
    Effect integration in the project's Effect settings and choose the published **@effect/tsgo
-   0.74.3** binary (managed pinned 0.74.3 or the verified manual binary). Open `example.ts` and
+   0.78.0** binary (managed pinned 0.78.0 or the verified manual binary). Open `example.ts` and
    confirm the Effect status widget reports a running server. The `@effect/language-service`
    entry in tsconfig configures the service embedded in tsgo; no separate package is required.
 3. **New diagnostics and fixes (2 min).** Expect `obsoleteSchemaImport` on the old schema import,
@@ -31,8 +31,8 @@ temporary so the original examples remain available for the next pass.
    this warning should disappear (the rule defaults off). Undo. In a directive comment, check
    completion offers `catchIfTagToCatchTag`, `flatMapIgnoredParamToAndThen`,
    `catchRefailToTapError`, `mapConstToAs`, `flatMapIdentityToFlatten`, `flatMapMapToZipWith`,
-   `preferEffectString`,
-   and `schemaSync`; after `schemaSync:` expect severity completion.
+   `preferEffectString`, `noStaticLayerOnService`, `emptySchemaStructInTool`, and `schemaSync`.
+   After `schemaSync:` expect severity completion.
 5. **Layer hover (1 min).** Hover `appLayer` and follow **Show full graph**. Expect a readable
    Mermaid graph connecting Client to Config. Record whether the IDE renders/opens it correctly.
 6. **DevTools connection and tracing (2 min).** Start the plugin's DevTools server on port **34437**
