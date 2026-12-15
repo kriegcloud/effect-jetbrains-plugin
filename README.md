@@ -39,8 +39,8 @@ The current plugin baseline is:
 
 | IDE | Status | Notes |
 | --- | --- | --- |
-| WebStorm `2026.2` (stable) | Primary target | The compile target is the pinned `262.12573.63` stable build; `runIde` and verifier coverage run against it. |
-| WebStorm `2026.3` | Primary target | Plugin Verifier and the `runIdeVerifierWebStorm` sandbox target the pinned `263.8311.103` build (2026.3.1 RC). |
+| WebStorm `2026.2` (stable) | Primary target | The compile target is the pinned `262.13037.23` stable build; `runIde` and verifier coverage run against it. |
+| WebStorm `2026.3` | Primary target | Plugin Verifier and the `runIdeVerifierWebStorm` sandbox target the pinned `263.8311.213` build (2026.3.1). |
 | IntelliJ IDEA Ultimate `2026.3` | Secondary target | Plugin Verifier targets the pinned `263.8311.190` IDEA build (2026.3.1). |
 | Unified PyCharm `2025.1+` | Later target | Not a current compatibility promise. |
 | IntelliJ IDEA Community Edition | Unsupported | JetBrains public LSP support is out of scope here. |
@@ -117,8 +117,8 @@ The shipped artifact is intended for the WebStorm/IntelliJ Platform `262.*` and 
 real-binary LSP smoke exists for the checked-in fixtures; full manual IDE/editor smoke and broader
 semantic coverage remain follow-up validation items.
 
-The recorded native LSP smoke uses `@effect/tsgo@0.76.0`, `typescript@7.0.2`, and
-`effect@4.2.0`. New cases apply the `Replace with Effect.zipWith` (`flatMapMapToZipWith`) fix and
+The recorded native LSP smoke uses `@effect/tsgo@0.78.0`, `typescript@7.0.2`, and
+`effect@4.2.1`. New cases apply the `Replace with Effect.zipWith` (`flatMapMapToZipWith`) fix and
 expect the `onExitFailureToOnError` suggestion, which has no rewrite. All five lanes pass against the
 packaged stable and beta TypeScript compilers and the Effect-patched Rust TypeScript port, tsrs.
 tsrs can be tried through `MANUAL` mode; it is not a managed selection. Directive completion covers

@@ -1,5 +1,6 @@
 package dev.effect.intellij.typescript
 
+import com.fasterxml.jackson.databind.JsonNode
 import com.intellij.openapi.util.SystemInfo
 import dev.effect.intellij.core.EffectJson
 import java.nio.file.Files
@@ -71,18 +72,22 @@ data class TsrsPlatform(val os: String, val arch: String, val musl: Boolean = fa
  * `@effect/tsgo-<platform>` package, and the same artifact in the plugin's managed package cache.
  */
 object EffectTsrsLocator {
-    private val tsrsVersionPattern = Regex("""-ts(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$""")
+    private val tsrsVersionPattern = Regex("""^\d+\.\d+\.\d+-ts(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$""")
 
     /** tsrs releases since `7.1.0-beta.tsrs2` (2026-11): the TypeScript version, then the tsrs build number. */
-    private val tsrsBuildPattern = Regex("""^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+?)?)\.tsrs(\d+)$""")
+    private val tsrsBuildPattern = Regex("""^(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+?)?)[.-]tsrs(\d+)$""")
+
+    private val semverPattern = Regex(
+        """(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?""",
+    )
 
     fun find(workspaceRoot: Path, managedCacheRoot: Path?, platform: TsrsPlatform): List<TsrsCandidate> = buildList {
         for (nodeModules in nodeModulesRoots(workspaceRoot)) {
             addAll(fromTsrsPackages(nodeModules.resolve("@tsrs"), platform))
         }
         for (nodeModules in nodeModulesRoots(workspaceRoot)) {
-            fromArtifactsRoot(
-                nodeModules.resolve("@effect").resolve("tsgo-${platform.os}-${platform.arch}").resolve("artifacts").resolve("tsrs"),
+            fromEffectTsgoPackage(
+                nodeModules.resolve("@effect").resolve("tsgo-${platform.os}-${platform.arch}"),
                 platform,
                 TsrsSource.WORKSPACE_EFFECT_TSGO_PACKAGE,
             )?.let(::add)
@@ -92,12 +97,23 @@ object EffectTsrsLocator {
         }
     }.distinctBy { it.executable.toAbsolutePath().normalize() }
 
-    /** `7.1.0-beta.tsrs7` → `7.1.0-beta`; `0.22.0-ts7.1.0-beta` (tsrs before 2026-11) → `7.1.0-beta`. */
+    /** Reads the TypeScript version encoded by older tsrs releases. Plain releases require metadata. */
     fun typeScriptVersionOf(tsrsVersion: String): String? {
         val version = tsrsVersion.trim()
-        return tsrsBuildPattern.find(version)?.groupValues?.get(1)
-            ?: tsrsVersionPattern.find(version)?.groupValues?.get(1)
+        return tsrsBuildPattern.matchEntire(version)?.groupValues?.get(1)
+            ?: tsrsVersionPattern.matchEntire(version)?.groupValues?.get(1)
     }
+
+    private fun resolveTypeScriptVersion(tsrsVersion: String, declaredVersion: String?): String? {
+        val encodedVersion = typeScriptVersionOf(tsrsVersion)
+        if (encodedVersion == null && (tsrsVersion.startsWith("0.") || !semverPattern.matches(tsrsVersion))) {
+            return null
+        }
+        return declaredVersion?.takeIf(::isTypeScriptVersion) ?: encodedVersion?.takeIf(::isTypeScriptVersion)
+    }
+
+    private fun isTypeScriptVersion(version: String): Boolean =
+        semverPattern.matches(version) && (version.substringBefore('.').toIntOrNull() ?: 0) >= 7
 
     private fun nodeModulesRoots(workspaceRoot: Path): Sequence<Path> =
         generateSequence(workspaceRoot.toAbsolutePath().normalize()) { it.parent }
@@ -115,8 +131,10 @@ object EffectTsrsLocator {
             // Prefer the explicitly matching build to a libc-neutral package.
             .sortedBy { if (it.name.contains("musl") == platform.musl) 0 else 1 }
             .mapNotNull { packageRoot ->
-                val tsrsVersion = readVersion(packageRoot.resolve("package.json")) ?: return@mapNotNull null
-                val typeScriptVersion = typeScriptVersionOf(tsrsVersion) ?: return@mapNotNull null
+                val metadata = readJson(packageRoot.resolve("package.json")) ?: return@mapNotNull null
+                val tsrsVersion = metadata.path("version").textValue()?.trim() ?: return@mapNotNull null
+                val declaredVersion = metadata.path("tsrs").path("typescriptVersion").textValue()
+                val typeScriptVersion = resolveTypeScriptVersion(tsrsVersion, declaredVersion) ?: return@mapNotNull null
                 val executable = packageRoot.resolve(platform.executableName)
                 val original = packageRoot.resolve("${platform.executableName}.original")
                 when {
@@ -129,15 +147,20 @@ object EffectTsrsLocator {
             }
     }
 
-    private fun fromArtifactsRoot(artifactsRoot: Path, platform: TsrsPlatform, source: TsrsSource): TsrsCandidate? {
+    private fun fromEffectTsgoPackage(packageRoot: Path, platform: TsrsPlatform, source: TsrsSource): TsrsCandidate? {
+        val artifactsRoot = packageRoot.resolve("artifacts").resolve("tsrs")
         if (!artifactsRoot.isDirectory()) return null
+        val components = readJson(packageRoot.resolve("lib").resolve("upstream.json"))?.path("components")?.path("tsrs")
         return safeList(artifactsRoot)
-            .filter { it.isDirectory() && typeScriptVersionOf(it.name) != null }
+            .filter { it.isDirectory() }
             .sortedWith(compareByDescending(versionOrder) { it.name })
             .firstNotNullOfOrNull { versionRoot ->
                 val executable = versionRoot.resolve(platform.executableName)
                 if (!executable.isRegularFile()) return@firstNotNullOfOrNull null
-                TsrsCandidate(executable, typeScriptVersionOf(versionRoot.name)!!, versionRoot.name, source, effectPatched = true)
+                val version = versionRoot.name
+                val declaredVersion = components?.path(version)?.path("typescript")?.path("version")?.textValue()
+                val typeScriptVersion = resolveTypeScriptVersion(version, declaredVersion) ?: return@firstNotNullOfOrNull null
+                TsrsCandidate(executable, typeScriptVersion, version, source, effectPatched = true)
             }
     }
 
@@ -151,7 +174,7 @@ object EffectTsrsLocator {
                 val packageRoot = versionRoot.resolve(packageName)
                 listOf(packageRoot.resolve("package"), packageRoot)
                     .firstNotNullOfOrNull { root ->
-                        fromArtifactsRoot(root.resolve("artifacts").resolve("tsrs"), platform, TsrsSource.MANAGED_EFFECT_TSGO_CACHE)
+                        fromEffectTsgoPackage(root, platform, TsrsSource.MANAGED_EFFECT_TSGO_CACHE)
                     }
             }
     }
@@ -159,13 +182,13 @@ object EffectTsrsLocator {
     /**
      * Orders `0.9.0` before `0.67.4` (numeric release segments), unlike a plain string sort. For tsrs
      * versions it also orders `7.1.0-beta.tsrs9` before `7.1.0-beta.tsrs10`, a prerelease before its
-     * release, and every `0.x.y-ts…` version before the `<typescript>.tsrs<n>` ones that replaced them.
+     * release, and plain releases such as `7.1.0-rc.3` by their own version rather than the TypeScript they port.
      */
     internal val versionOrder: Comparator<String> = Comparator { left, right ->
-        val leftBuild = tsrsBuildPattern.find(left)
-        val rightBuild = tsrsBuildPattern.find(right)
-        val leftBase = leftBuild?.groupValues?.get(1) ?: left
-        val rightBase = rightBuild?.groupValues?.get(1) ?: right
+        val leftBuild = tsrsBuildPattern.matchEntire(left)
+        val rightBuild = tsrsBuildPattern.matchEntire(right)
+        val leftBase = leftBuild?.groupValues?.get(1) ?: left.substringBefore('+')
+        val rightBase = rightBuild?.groupValues?.get(1) ?: right.substringBefore('+')
         val leftParts = leftBase.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
         val rightParts = rightBase.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
         (0 until maxOf(leftParts.size, rightParts.size))
@@ -197,10 +220,8 @@ object EffectTsrsLocator {
         return leftParts.size.compareTo(rightParts.size)
     }
 
-    private fun readVersion(packageJson: Path): String? =
-        runCatching { EffectJson.mapper.readTree(Files.readString(packageJson)).path("version").asText().trim() }
-            .getOrNull()
-            ?.takeIf(String::isNotBlank)
+    private fun readJson(path: Path): JsonNode? =
+        runCatching { EffectJson.mapper.readTree(Files.readString(path)) }.getOrNull()
 
     private fun safeList(directory: Path): List<Path> = runCatching { directory.listDirectoryEntries() }.getOrDefault(emptyList())
 }

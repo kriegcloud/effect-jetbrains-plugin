@@ -57,7 +57,7 @@ class EffectFixAllCapableQuickFixTest : BasePlatformTestCase() {
         // The popup unwraps IntentionActionDelegate before looking for options, so the wrapper must not be one.
         assertFalse(IntentionActionDelegate::class.java.isInstance(fix))
         assertSame(fix, IntentionActionDelegate.unwrap(fix))
-        assertTrue(fix is IntentionActionWithOptions)
+        assertTrue(IntentionActionWithOptions::class.java.isInstance(fix))
     }
 
     fun testOrderingIsSymmetricWithForeignActionsAndFollowsTheDelegateOtherwise() {

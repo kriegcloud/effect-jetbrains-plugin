@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.16]
+
+- Updated schema and directive completion for `@effect/tsgo@0.78.0`, including `noStaticLayerOnService` and `emptySchemaStructInTool`.
+- Read the TypeScript version for bundled tsrs release candidates from the package manifest so WebStorm can discover the current compiler.
+- Updated fixtures to Effect 4.2.1 and compatibility targets to WebStorm 2026.2.6 and 2026.3.1.
+
 ## [0.1.15]
 
 - Fix all rejects a lone unsafe edit after one attempt. A conversion involving an empty array and a non-empty tuple could otherwise appear and disappear twice.

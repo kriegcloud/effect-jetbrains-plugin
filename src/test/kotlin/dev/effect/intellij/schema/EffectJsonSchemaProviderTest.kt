@@ -1,6 +1,7 @@
 package dev.effect.intellij.schema
 
 import com.intellij.openapi.command.WriteCommandAction
+import com.intellij.openapi.vfs.newvfs.events.VFileContentChangeEvent
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import com.jetbrains.jsonSchema.extension.JsonSchemaProviderFactory
 import com.jetbrains.jsonSchema.ide.JsonSchemaService
@@ -35,7 +36,7 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         assertEquals(nestedSchema, providers.single { it.isAvailable(nestedConfig) }.schemaFile)
         assertEquals(rootSchema, providers.single { it.isAvailable(otherConfig) }.schemaFile)
         WriteCommandAction.runWriteCommandAction(project) { rootSchema.delete(this) }
-        assertEquals("tsgo-0.76.0.schema.json", providers.single { it.isAvailable(rootConfig) }.schemaFile!!.name)
+        assertEquals("tsgo-0.78.0.schema.json", providers.single { it.isAvailable(rootConfig) }.schemaFile!!.name)
     }
 
     fun testMovingExternalConfigDirectoryIntoProjectRefreshesProviders() {
@@ -54,11 +55,11 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
             assertFalse(com.intellij.openapi.roots.ProjectFileIndex.getInstance(project).isInContent(directory))
             JsonSchemaProviderFactory.EP_NAME.point.registerExtension(EffectJsonSchemaProviderFactory(), testRootDisposable)
             val json = JsonSchemaService.Impl.get(project)
-            assertTrue(json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.76.0.schema.json" })
+            assertTrue(json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.78.0.schema.json" })
             WriteCommandAction.runWriteCommandAction(project) { directory.move(this, destination) }
             com.intellij.testFramework.IndexingTestUtil.waitUntilIndexesAreReady(project)
             val imported = directory.findChild("tsconfig.json")!!
-            awaitSchema { json.getSchemaFilesForFile(imported).any { it.name == "tsgo-0.76.0.schema.json" } }
+            awaitSchema { json.getSchemaFilesForFile(imported).any { it.name == "tsgo-0.78.0.schema.json" } }
         } finally {
             java.nio.file.Files.deleteIfExists(external.resolve("new-package/tsconfig.json"))
             java.nio.file.Files.deleteIfExists(external.resolve("new-package"))
@@ -90,8 +91,7 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         try {
             var acquisitions = 0
             val events = List(2000) {
-                com.intellij.openapi.vfs.newvfs.events.VFileContentChangeEvent(this, config,
-                    config.modificationStamp, config.modificationStamp + 1, false)
+                VFileContentChangeEvent(this, config, config.modificationStamp, config.modificationStamp + 1)
             }
             service.associationsChanged(events) { acquisitions++; listOf(config.parent.path) }
             assertEquals(1, acquisitions)
@@ -122,11 +122,11 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         JsonSchemaProviderFactory.EP_NAME.point.registerExtension(EffectJsonSchemaProviderFactory(), testRootDisposable)
         val config = myFixture.addFileToProject("tsconfig.json", "{}").virtualFile
         val json = JsonSchemaService.Impl.get(project)
-        assertTrue(json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.76.0.schema.json" })
+        assertTrue(json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.78.0.schema.json" })
         val provider = EffectJsonSchemaProviderFactory().getProviders(project).single { it.isAvailable(config) }
         WriteCommandAction.runWriteCommandAction(project) { config.rename(this, "notes.json") }
         assertFalse(provider.isAvailable(config))
-        awaitSchema { json.getSchemaFilesForFile(config).none { it.name == "tsgo-0.76.0.schema.json" } }
+        awaitSchema { json.getSchemaFilesForFile(config).none { it.name == "tsgo-0.78.0.schema.json" } }
     }
 
     fun testRenameWorkspaceSchemaAwayUsesBundledSchema() {
@@ -136,7 +136,7 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         val json = JsonSchemaService.Impl.get(project)
         assertContainsElements(json.getSchemaFilesForFile(config), schema)
         WriteCommandAction.runWriteCommandAction(project) { schema.rename(this, "old-schema.json") }
-        awaitSchema { json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.76.0.schema.json" } }
+        awaitSchema { json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.78.0.schema.json" } }
     }
 
     fun testWorkspaceSchemaChangesRefreshCompletionWithoutManualReset() {
@@ -172,7 +172,7 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         awaitSchema { advisory.warnings(EffectJson.mapper.readTree("""{"updatedOption":"bad"}"""), config.parent)
             .any { it.contains("boolean") } }
         WriteCommandAction.runWriteCommandAction(project) { workspace.delete(this) }
-        awaitSchema { json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.76.0.schema.json" } }
+        awaitSchema { json.getSchemaFilesForFile(config).any { it.name == "tsgo-0.78.0.schema.json" } }
         assertContainsElements(options(), "inlays")
     }
 
@@ -205,7 +205,7 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         val unrelated = com.intellij.openapi.vfs.newvfs.events.VFileCreateEvent(
             this, config.parent, "unrelated-directory", true, null, null, null)
         assertFalse(service.affectsAssociations(unrelated))
-        val saves = com.intellij.openapi.vfs.newvfs.events.VFileContentChangeEvent(this, config, config.modificationStamp, config.modificationStamp + 1, false)
+        val saves = VFileContentChangeEvent(this, config, config.modificationStamp, config.modificationStamp + 1)
         assertFalse(service.affectsAssociations(saves))
         val otherProject = com.intellij.openapi.vfs.newvfs.events.VFileCreateEvent(
             this, config.parent.parent, "unrelated-project", true, null, null, null)
@@ -214,7 +214,7 @@ class EffectJsonSchemaProviderTest : BasePlatformTestCase() {
         val onReset = Runnable { resets.incrementAndGet() }
         json.registerResetAction(onReset)
         try {
-            val event = com.intellij.openapi.vfs.newvfs.events.VFileContentChangeEvent(this, schema, schema.modificationStamp, schema.modificationStamp + 1, false)
+            val event = VFileContentChangeEvent(this, schema, schema.modificationStamp, schema.modificationStamp + 1)
             val publisher = project.messageBus.syncPublisher(com.intellij.openapi.vfs.VirtualFileManager.VFS_CHANGES)
             WriteCommandAction.runWriteCommandAction(project) { repeat(5) { publisher.after(listOf(event)) } }
             awaitSchema { resets.get() > 0 }

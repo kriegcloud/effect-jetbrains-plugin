@@ -11,6 +11,13 @@ class EffectOptionSchemaTest : TestCase() {
         assertEquals(emptyList<String>(), warnings("""{"noExternal":false,"layerGraphFollowDepth":2,"importAliases":{"effect":"Effect"}}"""))
     }
 
+    fun testPublishedTsgo0780DiagnosticSeverityOptionsAreAccepted() {
+        assertEquals(
+            emptyList<String>(),
+            warnings("""{"diagnosticSeverity":{"emptySchemaStructInTool":"suggestion","noStaticLayerOnService":"warning"}}"""),
+        )
+    }
+
     fun testUnknownNamesAndMistypedOptions() {
         val warnings = warnings("""{"inlay":true,"inlays":"true","layerGraphFollowDepth":1.5,"noExternal":null}""")
         assertEquals(4, warnings.size)

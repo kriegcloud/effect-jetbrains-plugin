@@ -5,10 +5,10 @@ are intentionally git-ignored and are **not** part of the publication-ready sour
 plain `git clone`s, not subtrees or submodules, so they can be refreshed without touching plugin
 history.
 
-| Reference | Upstream | Local path (git-ignored) | Revision checked (2026-12-05) | How it is used |
+| Reference | Upstream | Local path (git-ignored) | Revision checked (2026-12-15) | How it is used |
 | --- | --- | --- | --- | --- |
-| Effect tsgo | https://github.com/Effect-TS/tsgo | `.repos/effect-tsgo-upstream` | `5b64c147811639f38712e35fa1a6434853f6e11b` | Native `@effect/tsgo` LSP behavior, platform-package layout and metadata, diagnostics, code actions, and Layer Mermaid transport |
-| Effect v4 | https://github.com/Effect-TS/effect | `.repos/effect-v4` | `61f5f28623cd85249d78ac9e94f8c847e07a2855` | Effect v4 corpus and authoritative DevTools, tracer, metrics, fiber, and context runtime shapes |
+| Effect tsgo | https://github.com/Effect-TS/tsgo | `.repos/effect-tsgo-upstream` | `fa7d89b8d26ee423ae63be00a4daa3b110c3bf63` | Native `@effect/tsgo` LSP behavior, platform-package layout and metadata, diagnostics, code actions, and Layer Mermaid transport |
+| Effect v4 | https://github.com/Effect-TS/effect | `.repos/effect-v4` | `1d63cd583bc7b328269d07abee9e9f94465b7068` | Effect v4 corpus and authoritative DevTools, tracer, metrics, fiber, and context runtime shapes |
 | Effect VS Code extension | https://github.com/effect-ts/vscode-extension | `.repos/effect-vscode-extension` | `64631d41a75770149361703581e923cf6971d5f4` | Runtime DevTools, metrics, tracer, debugger, and injected-instrumentation reference |
 | Zed Effect tsgo extension | https://github.com/RATIU5/zed-effect-tsgo | `.repos/effect-zed-tsgo-extension` | `0c4f302c861359b4f9d23f58ac146101030c6229` | Native launch, executable discovery, workspace configuration, and lifecycle reference |
 | Effect language service | https://github.com/Effect-TS/language-service | `.repos/effect-language-service` | `cb91d700a10e86de46d57b94261d4dcc9c92fc20` | Historical diagnostic and schema comparison; the current experience is embedded in `@effect/tsgo` |
@@ -46,13 +46,13 @@ checkout_reference() {
 }
 
 checkout_reference https://github.com/Effect-TS/effect.git \
-  .repos/effect-v4 61f5f28623cd85249d78ac9e94f8c847e07a2855
+  .repos/effect-v4 1d63cd583bc7b328269d07abee9e9f94465b7068
 checkout_reference https://github.com/effect-ts/vscode-extension.git \
   .repos/effect-vscode-extension 64631d41a75770149361703581e923cf6971d5f4
 checkout_reference https://github.com/RATIU5/zed-effect-tsgo.git \
   .repos/effect-zed-tsgo-extension 0c4f302c861359b4f9d23f58ac146101030c6229
 checkout_reference https://github.com/Effect-TS/tsgo.git \
-  .repos/effect-tsgo-upstream 5b64c147811639f38712e35fa1a6434853f6e11b
+  .repos/effect-tsgo-upstream fa7d89b8d26ee423ae63be00a4daa3b110c3bf63
 checkout_reference https://github.com/Effect-TS/language-service.git \
   .repos/effect-language-service cb91d700a10e86de46d57b94261d4dcc9c92fc20
 checkout_reference https://github.com/JetBrains/intellij-platform-plugin-template.git \
@@ -68,6 +68,16 @@ The pre-existing `.repos/effect-tsgo` directory is not a reference clone and is 
 `.repos/effect-tsgo-upstream` when building an unpublished local canary.
 
 ## Canary Notes
+
+### December 15, 2026
+
+The source pin matches `@effect/tsgo@0.78.0`. All seven platform tarballs share a schema 5
+manifest. Linux ARM ships four compiler executables. The other six include tsrs and tsgolint
+as well. Stable TypeScript remains 7.0.2. Both tsrs 7.1.0-rc.1 and 7.1.0-rc.3 target
+TypeScript 7.1.1-rc according to `components.tsrs`. See [the refresh report](../UPSTREAM_REFRESH_REPORT.md)
+for the release and source deltas. Runtime fixtures use `effect@4.2.1` (tag `97bb35b0`).
+
+## Earlier canaries
 
 ### Published `@effect/tsgo` 0.76.0
 

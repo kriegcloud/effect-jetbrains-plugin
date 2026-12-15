@@ -387,7 +387,7 @@ class EffectSettingsValidationTest : BasePlatformTestCase() {
                 configurable.apply()
                 fail("Blank diagnostic names must be rejected")
             } catch (expected: com.intellij.openapi.options.ConfigurationException) {
-                assertTrue(expected.message.orEmpty().contains("Diagnostic rule names"))
+                assertTrue(expected.messageHtml.toString().contains("Diagnostic rule names"))
             }
             collectComponents(component).filterIsInstance<JButton>().first { it.text == "Sync to tsconfig.json" }.doClick()
             assertEquals(settings, service.currentSettings())

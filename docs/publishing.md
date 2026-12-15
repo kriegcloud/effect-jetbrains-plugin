@@ -7,7 +7,7 @@ This guide tracks the release path for the official JetBrains Marketplace listin
 - First upload: hidden default-channel release.
 - Compatibility: WebStorm/IntelliJ Platform `262`–`263.*` (`pluginSinceBuild`/`pluginUntilBuild`).
 - Verifier targets: WebStorm from `platformVersion` (stable `262.*`) and `pluginVerifierWebStormVersion`
-  (`263.8311.103`, 2026.3.1 RC), plus IntelliJ IDEA Ultimate from `pluginVerifierIntelliJIdeaVersion`
+  (`263.8311.213`, 2026.3.1), plus IntelliJ IDEA Ultimate from `pluginVerifierIntelliJIdeaVersion`
   (`263.8311.190`, 2026.3.1).
 - License: MIT.
 - Binary default: `MANUAL`; managed npm downloads are available only after user configuration.
@@ -36,7 +36,8 @@ Before upload:
 Do not upload an old ZIP from `build/distributions`. Always rebuild from the release commit.
 
 ```bash
-./gradlew clean check buildPlugin verifyPlugin qodanaScan --no-daemon --stacktrace
+./gradlew clean check buildPlugin verifyPlugin --no-daemon --stacktrace
+./gradlew qodanaScan --no-configuration-cache --project-cache-dir="$(mktemp -d)"
 ```
 
 With signing secrets available in the environment:

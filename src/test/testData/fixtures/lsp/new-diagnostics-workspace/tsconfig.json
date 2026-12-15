@@ -24,8 +24,19 @@
           "preferEffectArray": "warning",
           "preferEffectRecord": "warning",
           "preferSchemaTaggedError": "warning",
-          "apiStabilityLeak": "warning"
-        }
+          "processEnv": "warning",
+          "processEnvInEffect": "warning"
+        },
+        "overrides": [
+          {
+            "include": ["${configDir}/src/index.ts"],
+            "options": {
+              "diagnosticSeverity": {
+                "noStaticLayerOnService": "warning"
+              }
+            }
+          }
+        ]
       }
     ]
   },

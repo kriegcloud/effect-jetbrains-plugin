@@ -35,4 +35,11 @@ class EffectDiagnosticDirectivePlatformCompletionTest : BasePlatformTestCase() {
         val items = myFixture.complete(CompletionType.BASIC).orEmpty()
         assertTrue(items.any { it.lookupString == "warning" })
     }
+
+    fun testDirectiveCompletionIncludesNewTsgoRules() {
+        myFixture.configureByText("index.ts", "// @effect-diagnostics-next-line <caret>")
+        val items = myFixture.complete(CompletionType.BASIC).orEmpty().map { it.lookupString }
+        assertTrue("emptySchemaStructInTool" in items)
+        assertTrue("noStaticLayerOnService" in items)
+    }
 }

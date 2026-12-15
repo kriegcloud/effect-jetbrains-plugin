@@ -730,21 +730,23 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
     const shadowedName = diagnosticsForRule(diagnostics, "errorPayloadShadowsName")
     assert(
       shadowedName.length === 1 && shadowedName[0].severity === 4 &&
-        shadowedName[0].range.start.line === lineNumberOf(text, "class ToolNotFound"),
-      `Expected one errorPayloadShadowsName suggestion on the ToolNotFound payload (published since @effect/tsgo 0.53.0): ${JSON.stringify(shadowedName)}`,
+        shadowedName[0].range.start.line === lineNumberOf(text, "class ToolNotFound") &&
+        shadowedName[0].range.start.character === "class ToolNotFound extends ".length,
+      `Expected errorPayloadShadowsName on the ToolNotFound extends clause for a separately declared payload: ${JSON.stringify(shadowedName)}`,
     )
-    // Opt-in rules enabled through tsconfig diagnosticSeverity; none of them offers a rewrite.
+    // Opt-in rules with suppression actions only.
     for (const [rule, count, fragment] of [
       ["preferEffectArray", 2, "effect/Array.findFirst"],
       ["preferEffectRecord", 1, "effect/Record.toEntries"],
       ["preferSchemaTaggedError", 3, "Schema.TaggedError"],
       ["apiStabilityLeak", 1, "#StableShape` exposes `ExperimentalShape`"],
+      ["noStaticLayerOnService", 1, "service class 'Greeter'"],
     ]) {
       const found = diagnosticsForRule(diagnostics, rule)
       assert(
         found.length === count && found.every((diagnostic) => diagnostic.severity === 2) &&
           found.some((diagnostic) => diagnostic.message.includes(fragment)),
-        `Expected ${count} opt-in ${rule} warning(s) mentioning ${fragment} (published since @effect/tsgo 0.50.0–0.52.0): ${JSON.stringify(found)}`,
+        `Expected ${count} opt-in ${rule} warning(s) mentioning ${fragment}: ${JSON.stringify(found)}`,
       )
       const actions = await client.request("textDocument/codeAction", {
         textDocument: { uri },
@@ -755,6 +757,13 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
         actions.length === 2 && actions.every((action) => action.title.startsWith(`Disable ${rule} for `)),
         `Expected only suppression actions for ${rule}: ${JSON.stringify(actions)}`,
       )
+    }
+    assert(hasDiagnosticOnLine(diagnosticsForRule(diagnostics, "noStaticLayerOnService"), lineNumberOf(text, "static Test")),
+      "Expected noStaticLayerOnService on the static layer")
+    for (const [rule, read] of [["processEnv", "const envRead ="], ["processEnvInEffect", "return process.env.APP_MODE"]]) {
+      const found = diagnosticsForRule(diagnostics, rule)
+      assert(found.length === 1 && found[0].severity === 2 && hasDiagnosticOnLine(found, lineNumberOf(text, read)),
+        `Expected ${rule} only on the environment read: ${JSON.stringify(found)}`)
     }
 
     const obsolete = diagnosticsForRule(diagnostics, "obsoleteSchemaImport")
@@ -801,6 +810,8 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
       assert(found.length === 1 && found[0].severity === 4,
         `Expected one ${rule} suggestion (published since @effect/tsgo 0.68.0–0.74.3): ${JSON.stringify(found)}`)
     }
+    assert(hasDiagnosticOnLine(diagnosticsForRule(diagnostics, "flatMapMapToZipWith"), lineNumberOf(text, "export const zippedResult")),
+      "Expected flatMapMapToZipWith to report only the constant inner effect")
     const zipWithEdits = await quickFixForDiagnostic(client, uri,
       diagnosticsForRule(diagnostics, "flatMapMapToZipWith")[0], "Replace with Effect.zipWith")
     const onErrorActions = await client.request("textDocument/codeAction", {
@@ -812,10 +823,17 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
       onErrorActions.length === 2 && onErrorActions.every((action) => action.title.startsWith("Disable onExitFailureToOnError for ")),
       `Expected only suppression actions for onExitFailureToOnError: ${JSON.stringify(onErrorActions)}`,
     )
+    const emptyToolParams = diagnosticsForRule(diagnostics, "emptySchemaStructInTool")
+    assert(emptyToolParams.length === 1 && emptyToolParams[0].severity === 4 &&
+      hasDiagnosticOnLine(emptyToolParams, lineNumberOf(text, "export const GetTime")),
+      `Expected one emptySchemaStructInTool suggestion for the parameterless tool: ${JSON.stringify(emptyToolParams)}`)
+    const emptyParamsEdits = await quickFixForDiagnostic(client, uri, emptyToolParams[0], "Replace with Tool.EmptyParams")
     const fixedText = applyTextEdits(text, [
       ...someEdits, ...noneEdits, ...mappingEdits, ...catchTagEdits, ...andThenEdits, ...yieldNowEdits, ...tapEdits,
-      ...asEdits, ...flattenEdits, ...zipWithEdits,
+      ...asEdits, ...flattenEdits, ...zipWithEdits, ...emptyParamsEdits,
     ])
+    assert(fixedText.includes('Tool.make("GetTime", { parameters: Tool.EmptyParams })'),
+      "Expected the empty parameter schema to become Tool.EmptyParams")
     assert(/zippedResult = Effect\.zipWith\(zipLeft, zipRight, \(count, label\) =>/.test(fixedText),
       "Expected nested flatMap/map to become Effect.zipWith after fix (published since @effect/tsgo 0.73.0)")
     assert(/constantResult = Effect\.succeed\(1\)\.pipe\(Effect\.as\("done"\)\)/.test(fixedText),
@@ -842,7 +860,8 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
       diagnosticsForRule(candidate, "flatMapToTap").length === 0 &&
       diagnosticsForRule(candidate, "mapConstToAs").length === 0 &&
       diagnosticsForRule(candidate, "flatMapIdentityToFlatten").length === 0 &&
-      diagnosticsForRule(candidate, "flatMapMapToZipWith").length === 0)
+      diagnosticsForRule(candidate, "flatMapMapToZipWith").length === 0 &&
+      diagnosticsForRule(candidate, "emptySchemaStructInTool").length === 0)
     // This workspace deliberately includes invalid examples for other diagnostics. Preserve
     // those baseline errors while proving the new rewrites introduce none of their own.
     const errorSignatures = (items) => items.filter((diagnostic) => diagnostic.severity === 1)
@@ -854,8 +873,8 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
       diagnostics: messages,
       codeActionTitles,
       obsoleteSchemaImport: { severity: obsolete[0].severity, suppressionOnly: true },
-      appliedQuickFixes: ["Effect.succeedSome", "Effect.succeedNone", "Effect.forEach", "Effect.catchTag", "Effect.andThen", "Effect.yieldNow", "Effect.tap", "Effect.as", "Effect.flatten"],
-      optInSuppressionOnly: ["preferEffectArray", "preferEffectRecord", "preferSchemaTaggedError", "apiStabilityLeak"],
+      appliedQuickFixes: ["Effect.succeedSome", "Effect.succeedNone", "Effect.forEach", "Effect.catchTag", "Effect.andThen", "Effect.yieldNow", "Effect.tap", "Effect.as", "Effect.flatten", "Effect.zipWith", "Tool.EmptyParams"],
+      optInSuppressionOnly: ["preferEffectArray", "preferEffectRecord", "preferSchemaTaggedError", "apiStabilityLeak", "noStaticLayerOnService"],
       quickFixBaselineErrorCount: errorSignatures(diagnostics).length,
       executeCommands: initializeResult.capabilities?.executeCommandProvider?.commands ?? [],
       workspacePath,
@@ -1175,7 +1194,7 @@ async function verifyFixAllSafetyCases(workspacePath) {
   const workspaceUri = pathToFileURL(workspacePath).href
   const client = new LspClient(binary, ["--lsp", "--stdio"], workspacePath)
   const cases = [
-    { file: "pipe-inference.ts", rule: "missedPipeableOpportunity", outcome: "rejected" },
+    { file: "pipe-inference.ts", rule: "missedPipeableOpportunity", outcome: "safe-rewrite" },
     { file: "nested.ts", rule: "unnecessaryPipeChain", outcome: "converged" },
     { file: "collision.ts", rule: "yieldInCallArgument", outcome: "recovered" },
     { file: "harmful.ts", rule: "catchAllToMapError", outcome: "rejected" },
@@ -1249,6 +1268,10 @@ async function verifyFixAllSafetyCases(workspacePath) {
       const baseline = diagnostics
       assert(errorSignatures(baseline).size === 0, `${testCase.file}: fixture must start without errors: ${JSON.stringify(baseline)}`)
       const initial = diagnosticsForRule(diagnostics, testCase.rule).length
+      if (testCase.outcome === "safe-rewrite") {
+        assert(initial === 1 && hasDiagnosticOnLine(diagnosticsForRule(diagnostics, testCase.rule), lineNumberOf(original, "export const typedIds")),
+          "Expected the pipe diagnostic only on the explicitly typed fallback")
+      }
       let fixTitle
       while (passes < 64) {
         // Match production's position-independent skipped-site identity as earlier edits move sites.
@@ -1323,17 +1346,18 @@ async function verifyFixAllSafetyCases(workspacePath) {
       const remaining = diagnosticsForRule(finalDiagnostics, testCase.rule).length
       assert(!addsErrors(baseline, finalDiagnostics), `${testCase.file}: fix-all introduced errors`)
       assert(passes < 64, `${testCase.file}: fix-all did not reach a stopping point`)
-      if (testCase.outcome === "converged") {
+      if (testCase.outcome === "safe-rewrite") {
+        const originalUnsafeExpression = original.slice(original.indexOf("export const ids"), original.indexOf("export const typedIds"))
+        assert(applied === 1 && remaining === 0 && rollbacks === 0 && rejected === 0 &&
+          text.includes(originalUnsafeExpression) && text.includes("export const typedIds = lookup.pipe("),
+          "Expected only the typed fallback to convert to pipe style without errors")
+      } else if (testCase.outcome === "converged") {
         assert(passes >= 2 && remaining === 0 && rollbacks === 0, "Nested rewrites must converge over multiple validated passes")
       } else if (testCase.outcome === "recovered") {
         assert(rollbacks >= 1 && applied >= 2 && remaining === 0, "Name collision must roll back the batch and converge sequentially")
       } else {
         assert(rollbacks === 1 && rejected === 1 && applied === 0 && remaining === initial && text === original,
           "Harmful standalone fix must be rejected once and fully restored")
-      }
-      if (testCase.file === "pipe-inference.ts") {
-        const codes = new Set([...rejectedErrors].map(signature => JSON.parse(signature)[0]))
-        assert(codes.has(2345) && codes.has(2339), "Expected the pipe inference and callback property errors")
       }
       assert(pulls > passes, `${testCase.file}: expected repeated validation pulls`)
       results.push({ ...testCase, initial, remaining, passes, applied, rejected, rollbacks, validationPulls: pulls, rejectedErrors: [...rejectedErrors].map(JSON.parse), fixTitle })
@@ -1353,10 +1377,10 @@ async function main() {
   }
 
   // typescript@7.0.2 has gitHead 2bd066d87f5bafd315be9f40889d0a60b9e58e0b,
-  // matching the native backend used for the recorded @effect/tsgo@0.76.0 smoke.
+  // matching the stable native backend shipped by @effect/tsgo@0.78.0.
   // effect is pinned to the exact release current at refresh kickoff so the verifier does not drift
   // when the dist-tag advances.
-  const workspaceDependencies = ["typescript@7.0.2", "effect@4.2.0"]
+  const workspaceDependencies = ["typescript@7.0.2", "effect@4.2.1"]
   const result = {}
 
   if (only === "all" || only === "healthy") {

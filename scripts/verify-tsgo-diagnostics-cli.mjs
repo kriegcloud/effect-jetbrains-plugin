@@ -7,7 +7,7 @@ import path from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 const fixturesRoot = fileURLToPath(new URL("../src/test/testData/fixtures/lsp/", import.meta.url))
-const dependencies = ["@effect/tsgo@0.76.0", "typescript@7.0.2", "effect@4.2.0"]
+const dependencies = ["@effect/tsgo@0.78.0", "typescript@7.0.2", "effect@4.2.1"]
 // Baselines from verify-real-tsgo-lsp.mjs, before that lane applies any quick fixes.
 // Additional findings are compared against a live LSP pull below.
 const expected = {
@@ -24,6 +24,8 @@ const expected = {
     catchIfTagToCatchTag: 1, flatMapIgnoredParamToAndThen: 1, catchRefailToTapError: 1,
     effectSleepZeroToYieldNow: 1, flatMapToTap: 1, schemaClassObjectLiteral: 1,
     errorPayloadShadowsName: 1, preferEffectRecord: 1, apiStabilityLeak: 1,
+    flatMapMapToZipWith: 1, emptySchemaStructInTool: 1, noStaticLayerOnService: 1,
+    processEnv: 1, processEnvInEffect: 1,
   },
 }
 
@@ -158,6 +160,12 @@ function verifyFindings(name, diagnostics, text) {
     assert.equal(diagnostics.filter((item) => item.name === rule).length, count, `${name}: ${rule} count`)
   }
   if (name === "healthy-workspace") assert.deepEqual(diagnostics, [], "Healthy fixture must be clean")
+  if (name === "new-diagnostics-workspace") {
+    const shadowedName = diagnostics.find((item) => item.name === "errorPayloadShadowsName")
+    const declarationLine = text.slice(0, text.indexOf("readonly name: string")).split("\n").length
+    assert(shadowedName.relatedInformation?.some((item) => item.code === 377238 && item.line === declarationLine),
+      `Expected errorPayloadShadowsName to point to the payload declaration: ${JSON.stringify(shadowedName)}`)
+  }
   if (name !== "diagnostic-directives-workspace") return
   // CLI locations are one-based; use the fixture's markers so suppression checks survive edits.
   const checkLines = (rule, markers) => {

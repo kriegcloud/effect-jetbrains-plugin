@@ -134,9 +134,9 @@ the server behaviour this depends on.
 
 ### Current TSGO Smoke Targets
 
-The current recorded real-binary smoke target is `@effect/tsgo@0.76.0` with
+The current recorded real-binary smoke target is `@effect/tsgo@0.78.0` with
 `typescript@7.0.2` (`gitHead` `2bd066d87f5bafd315be9f40889d0a60b9e58e0b`) and
-`effect@4.2.0`. In addition to the existing
+`effect@4.2.1`. In addition to the existing
 `catchToOrElseSucceed`, `redundantOrDie`, `schemaNumber`, `newSchemaClass`, `catchToIgnore`
 (published as of 0.16.0), fixable `flatMapToMap` (as of 0.19.0), `missingPipeableSignature`
 (0.21.0, off by default), `schemaOpaqueInstanceMember` (0.22.0, **error by default**, Effect v4
@@ -181,7 +181,11 @@ The 0.67.4 refresh adds applied `Replace with Effect.as` (`mapConstToAs`) and
 rules, including now-published `preferEffectString`; the real-binary fixtures exercise a
 representative subset.
 
-Version 0.76.0 adds the opt-in `preferEffectNumber` rule. The 0.74.3 refresh added eight rules, for 155 in completion. Three are suggestions by default:
+Completion now offers 158 rule names. The opt-in `noStaticLayerOnService` flags static layers on
+service classes. The default suggestion `emptySchemaStructInTool` flags empty parameter structs in
+AI tools and offers `Tool.EmptyParams` when a namespace qualifier is available.
+
+Version 0.76.0 added the opt-in `preferEffectNumber` rule. The 0.74.3 refresh added eight rules, for 155 in completion. Three are suggestions by default:
 `flatMapMapToZipWith` and `flatMapProvideServiceToProvideServiceEffect` (both with a quick fix) and
 `onExitFailureToOnError` (no rewrite). Five are off by default: `forLoopPushToForEach`,
 `missingConcurrencyOption`, `promiseAllInEffect`, `promiseRaceInEffect`, and
@@ -197,7 +201,7 @@ completion insertion. Both options support per-file overrides. Configuring depre
 `preferSchemaOverJson` now reports the `deprecatedRuleName` configuration warning; use `globalJson` /
 `globalJsonInEffect` instead.
 
-npm `effect` `latest` is now the stable v4 line. Samples install the exact `effect@4.2.0` smoke
+npm `effect` `latest` is now the stable v4 line. Samples install the exact `effect@4.2.1` smoke
 target so the verifier does not drift when the dist-tag advances. Effect 4.0 publishes former
 `effect/unstable/*` modules at top-level paths, so a DevTools client imports from `effect/devtools`
 (`effect/unstable/devtools` before rc.118).
@@ -229,7 +233,7 @@ workspace configuration only when explicitly set, and they override duplicate ra
 For files named exactly `tsconfig.json` or `jsconfig.json`, the plugin supplies JSON-schema
 completion and validation, including the `@effect/language-service` entry. Each config uses the
 nearest ancestor directory containing `node_modules/@effect/tsgo/schema.json`; if none is found,
-it uses the bundled **0.76.0** schema. An older installed workspace package can therefore change
+it uses the bundled **0.78.0** schema. An older installed workspace package can therefore change
 which options completion and validation recognize. Explicit `$schema` declarations still follow
 the IDE's normal schema-selection rules.
 
@@ -317,13 +321,13 @@ Current servers require the tsconfig options above:
 
 ### Recorded Real-Binary Smoke
 
-On December 5, 2026, the real-binary verifier was run against the matching native Linux x64 npm binary
-for `@effect/tsgo@0.76.0`; fixture workspaces install the validated `typescript@7.0.2` package
+On December 15, 2026, the real-binary verifier was run against the matching native Linux x64 npm binary
+for `@effect/tsgo@0.78.0`; fixture workspaces install the validated `typescript@7.0.2` package
 (`gitHead` `2bd066d87f5bafd315be9f40889d0a60b9e58e0b`, confirmed identical to the tarball's
-`lib/upstream.json` `typescript.latest` component) and the explicit `effect@4.2.0` release.
+`lib/upstream.json` `typescript.latest` component) and the explicit `effect@4.2.1` release.
 All five lanes (`healthy`, `failing`, `new-diagnostics`, `diagnostic-directives`, `fix-all`) passed
 against `lib/tsc` (7.0.2), `artifacts/typescript/7.1.0-beta/tsc`,
-`artifacts/typescript/7.1.1-rc/tsc`, and `artifacts/tsrs/7.1.0-beta.tsrs9/tsrs`, with those same workspace dependencies. tsrs is the Rust
+`artifacts/typescript/7.1.1-rc/tsc`, and `artifacts/tsrs/7.1.0-rc.3/tsrs`, with those same workspace dependencies. tsrs is the Rust
 port (`oxc-project/tsrs`) of TypeScript 7.1, with Effect patches; it can be tried through `MANUAL`
 mode and is not a managed selection. Interactive qualification remains follow-up work.
 
@@ -367,7 +371,7 @@ Observed through LSP:
   `strictEffectProvide` and `floatingEffect` findings, then surfaced them again when re-enabled.
   The next-line `schemaSync:warning` directive enabled exactly one warning and did not affect the
   default-off examples before or after it.
-- The published `0.76.0` compilers advertise inlay hints, semantic tokens, and pull diagnostics,
+- The published `0.78.0` compilers advertise inlay hints, semantic tokens, and pull diagnostics,
   with no `executeCommandProvider`. The local Mermaid action uses the encoded Layer hover link
   when no command bridge is advertised; manual IDE/editor validation remains follow-up work.
 
@@ -375,7 +379,7 @@ Observed through LSP:
 
 The companion `scripts/verify-instrumentation.mjs` probe copies the repository's
 [`smoke-app`](../src/test/testData/fixtures/runtime/smoke-app/) fixture into temporary workspaces,
-installs exact Effect `4.0.0-rc.112`, `4.0.0-rc.115`, `4.0.1`, `4.0.5`, `4.1.2`, and `4.2.0`, and injects
+installs exact Effect `4.0.0-rc.112`, `4.0.0-rc.115`, `4.0.1`, `4.0.5`, `4.1.2`, `4.2.0`, and `4.2.1`, and injects
 the same instrumentation used by the IDE:
 
 ```bash

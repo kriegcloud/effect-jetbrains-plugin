@@ -1,34 +1,60 @@
-# Upstream refresh — 2026-12-05
+# Upstream refresh — 2026-12-15
 
-| Reference | Previous | Current | Commits | Plugin impact |
-| --- | --- | --- | ---: | --- |
-| Effect tsgo | a979877e | 5b64c147 | 14 | Added preferEffectNumber to completion, refreshed the published schema, exercised the data-first pipe conversion |
-| Effect v4 | b16fde22 | 61f5f286 | 77 | No changes to the core DevTools, tracer or metrics implementation. Runtime fixtures stay on published 4.2.0 |
-| VS Code extension | 64631d41 | 64631d41 | 0 | No instrumentation changes |
-| Zed extension | 0c4f302c | 0c4f302c | 0 | No launcher changes |
-| Language service | cb91d700 | cb91d700 | 0 | No schema comparison changes |
-| IntelliJ template | a283cf8f | a283cf8f | 0 | No scaffolding changes |
+Based on main at `e379579f` after PR #81. The [reference inventory](docs/reference-sources.md)
+records the full detached source pins. Counts compare the previous pins to those commits.
 
-The stable 0.76.0 LSP converts a nested Option.match, Array.filter and Array.map
-to a pipe whose filter infers never. The new fixture exercises the published action,
-pulls diagnostics and verifies restoration after one rejected edit. Giving the empty
-array factory an explicit element type allows the same pipeline to type-check.
+| Reference | Previous | Current | Commits | Changed paths | Decision |
+| --- | --- | --- | ---: | ---: | --- |
+| Effect tsgo | 5b64c147 | fa7d89b8 | 21 | 862 | Update schema, completions, tsrs discovery and native probes |
+| Effect v4 | 61f5f286 | 1d63cd58 | 153 | 632 | Validate runtime keys and wire behavior against published 4.2.1 |
+| VS Code extension | 64631d41 | 64631d41 | 0 | 0 | No debugger or instrumentation change |
+| Zed extension | 0c4f302c | 0c4f302c | 0 | 0 | No launcher change |
+| Language service | cb91d700 | cb91d700 | 0 | 0 | No historical schema change |
+| IntelliJ template | a283cf8f | a283cf8f | 0 | 0 | No scaffolding change |
 
-Gradle 9.9.3 and all five library coordinates already match their latest releases.
-Qodana 2026.3.2 landed in #78. Kotlin 2.5.0, checkout v7, download-artifact v8
-and the IDEA verifier target advance in this refresh.
+## Compiler and runtime
 
-The 0.76.0 real-server probes passed on the packaged stable, beta, RC and tsrs9
-executables. The diagnostics CLI and LSP multisets agree across all five fixture
-workspaces. The 4.2.0 instrumentation probe passed. The local 0.1.15 ZIP passed
-archive integrity verification (5,559,260 bytes, SHA-256
-`f9a7609169c2f0567ff9b5e468dd83457c6a5064dab3939d1e80192f20b4132e`).
+The tsgo pin matches the 0.78.0 release. The npm schema adds two rules, bringing completion
+to 158 names. The server owns the fixes for incremental diagnostics, configuration directory
+substitution, process.env writes, constant zipWith operands and pipe inference. Keep rollback
+protection for older servers and other unsafe edits. Layer graphs still use encoded hover links.
 
-Plugin Verifier reported Compatible for WS-262.12573.63, WS-263.8311.103 and
-IU-263.8311.190. The Qodana Community JVM image also advances from 2026.1 to
-2026.3. The native inference guard is tracked in Effect-TS/tsgo#1168.
+All seven platform packages have matching schema 5 metadata. Stable TypeScript 7.0.2 keeps
+git head `2bd066d87f5bafd315be9f40889d0a60b9e58e0b`. The other TypeScript builds are
+7.1.0-beta, 7.1.1-rc and 7.2.0-dev.20261210.1. The 7.1.0-rc.3 tsrs artifact targets
+TypeScript 7.1.1-rc. Compiler discovery must read that mapping. Managed server selection
+continues to require exact TypeScript git heads. Vite+ and Oxlint compatibility profiles and
+the tsrs lint hook remain upstream responsibilities.
 
-The Kotlin 2.5.0 compiler targets language and standard library API 2.4 for the
-262 IDE runtime. Four Qodana setter recommendations produce a read-only-property
-compiler error on that SDK. The corresponding setter calls retain local inspection
-exceptions. All other inspections retain the standard profile and zero threshold.
+Effect 4.2.1 resolves to `97bb35b0`. The release exports an internal monotonic clock helper.
+The newer source pin includes additional Context and fiber changes. Neither delta changes
+the DevTools protocol, Metric.ts or Tracer.ts. The injected runtime probe passes on
+4.0.0-rc.112, 4.0.0-rc.115, 4.0.1, 4.0.5, 4.1.2, 4.2.0 and 4.2.1.
+
+## Build targets
+
+WebStorm 2026.2.6 (262.13037.23) is the compile target. WebStorm 2026.3.1 (263.8311.213)
+replaces the RC. IDEA Ultimate 2026.3.1 (263.8311.190) stays pinned. Gradle 9.9.4 matches
+the merged wrapper. Jackson Databind advances to 2.23.1. The other catalog dependencies
+and plugins already match their published releases. Kotlin 2.5.0 targets API and language
+level 2.4 for the 262 runtime.
+
+Manual editor and debugger checks remain separate. Use the [smoke checklist](src/test/testData/fixtures/runtime/smoke-app/SMOKE_CHECKLIST.md).
+
+All five LSP lanes passed on all four Linux x64 TypeScript executables and all three tsrs
+executables (beta.tsrs7, rc.1 and rc.3). The stable CLI and LSP agreed on 64 diagnostic
+occurrences across five workspaces. The pipe fixture preserves the untyped expression
+and applies the explicitly typed rewrite in one pass without rollback. The new probes
+also check the Tool.EmptyParams fix and a configDir-scoped override.
+
+## Local verification
+
+Gradle check passed with 287 tests on 262 and the additional 263 task passed with 149.
+Plugin Verifier rated all three pinned IDE builds Compatible. Both 90-second Xvfb launches
+logged Effect TSGO 0.1.16 in the loaded plugin list. The 262 sandbox logged an IDE
+JreHiDpiUtil preload error during UI bootstrap. No plugin frame appeared in that stack.
+The 263 launch did not reproduce it. Neither launch establishes interactive IDE parity.
+
+The remaining Gradle deprecations originate in Kover's configuration visibility calls and
+the IntelliJ Platform instrumentation task's use of Ant. Recheck those plugins before
+a Gradle major upgrade.

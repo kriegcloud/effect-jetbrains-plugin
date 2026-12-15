@@ -2539,6 +2539,11 @@
           "default": "off",
           "description": "Reports Effect.try and Effect.tryPromise calls without a catch handler, whose failures surface as a generic unknown error"
         },
+        "emptySchemaStructInTool": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "suggestion",
+          "description": "Reports Schema.Struct({}) used as AI tool parameters, which breaks structured-output schema generation for some providers"
+        },
         "errorPayloadShadowsName": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "suggestion",
@@ -2823,6 +2828,11 @@
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
           "default": "off",
           "description": "Suggests using Schema make instead of new for Schema classes"
+        },
+        "noStaticLayerOnService": {
+          "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
+          "default": "off",
+          "description": "Reports Effect layers stored as static members of service classes, which bundlers cannot tree-shake"
         },
         "nodeBuiltinImport": {
           "$ref": "#/definitions/effectLanguageServicePluginSeverityDefinition",
