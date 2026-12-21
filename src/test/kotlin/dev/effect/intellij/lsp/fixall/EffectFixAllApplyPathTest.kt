@@ -260,7 +260,7 @@ class EffectFixAllApplyPathTest : BasePlatformTestCase() {
 
         override fun getFileUri(file: VirtualFile): String = if (file == this.file) fakeUri else super.getFileUri(file)
 
-        override fun findFileByUri(uri: String): VirtualFile? = if (uri == fakeUri) file else super.findFileByUri(uri)
+        override fun findFileByUri(fileUri: String): VirtualFile? = if (fileUri == fakeUri) file else super.findFileByUri(fileUri)
     }
 
     private class FakeLspClient(
@@ -274,15 +274,15 @@ class EffectFixAllApplyPathTest : BasePlatformTestCase() {
 
         override val initializeResult: InitializeResult? = null
 
-        override fun sendNotification(notificationExecutor: (LanguageServer) -> Unit) = Unit
+        override fun sendNotification(lsp4jSender: (LanguageServer) -> Unit) = Unit
 
         override suspend fun <Lsp4jResponse> sendRequest(
-            requestExecutor: (LanguageServer) -> CompletableFuture<Lsp4jResponse>,
+            lsp4jSender: (LanguageServer) -> CompletableFuture<Lsp4jResponse>,
         ): Lsp4jResponse = error("not used")
 
         override fun <Lsp4jResponse> sendRequestSync(
             timeoutMs: Int,
-            requestExecutor: (LanguageServer) -> CompletableFuture<Lsp4jResponse>,
+            lsp4jSender: (LanguageServer) -> CompletableFuture<Lsp4jResponse>,
         ): Lsp4jResponse? {
             @Suppress("UNCHECKED_CAST")
             return response() as Lsp4jResponse?

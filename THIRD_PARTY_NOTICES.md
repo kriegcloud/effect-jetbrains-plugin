@@ -3,7 +3,7 @@
 This project is [MIT licensed](LICENSE). The plugin ZIP includes the following third-party runtime
 JARs as separate libraries under `effect-jetbrains-plugin/lib/`. Direct dependencies are declared in
 `build.gradle.kts` and `gradle/libs.versions.toml`; the table includes their runtime transitive
-dependencies. Versions were cross-checked against the existing local `0.1.10` distribution ZIP;
+dependencies. Versions were cross-checked against the local `0.1.16` distribution ZIP;
 that artifact is inventory evidence, not verification of a newly built or signed release.
 
 ## Bundled JVM Libraries
@@ -15,9 +15,9 @@ that artifact is inventory evidence, not verification of a newly built or signed
 | `commons-codec-1.19.0.jar` | Apache-2.0 | [Apache Commons Codec](https://commons.apache.org/proper/commons-codec/), transitive dependency |
 | `commons-io-2.20.0.jar` | Apache-2.0 | [Apache Commons IO](https://commons.apache.org/proper/commons-io/), transitive dependency |
 | `commons-lang3-3.18.0.jar` | Apache-2.0 | [Apache Commons Lang](https://commons.apache.org/proper/commons-lang/), transitive dependency |
-| `jackson-annotations-2.22.jar` | Apache-2.0 | [Jackson Annotations](https://github.com/FasterXML/jackson-annotations), JSON annotations |
-| `jackson-core-2.22.4.jar` | Apache-2.0 | [Jackson Core](https://github.com/FasterXML/jackson-core), JSON streaming |
-| `jackson-databind-2.22.4.jar` | Apache-2.0 | [Jackson Databind](https://github.com/FasterXML/jackson-databind), JSON mapping |
+| `jackson-annotations-2.23.jar` | Apache-2.0 | [Jackson Annotations](https://github.com/FasterXML/jackson-annotations), JSON annotations |
+| `jackson-core-2.23.1.jar` | Apache-2.0 | [Jackson Core](https://github.com/FasterXML/jackson-core), JSON streaming |
+| `jackson-databind-2.23.1.jar` | Apache-2.0 | [Jackson Databind](https://github.com/FasterXML/jackson-databind), JSON mapping |
 | `slf4j-api-2.0.13.jar` | MIT | [SLF4J](https://www.slf4j.org/), transitive logging facade |
 
 The Commons and Jackson JARs retain their upstream `META-INF/LICENSE*` and `META-INF/NOTICE*`

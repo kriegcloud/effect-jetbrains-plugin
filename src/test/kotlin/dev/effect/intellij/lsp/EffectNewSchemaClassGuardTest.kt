@@ -2,6 +2,7 @@ package dev.effect.intellij.lsp
 
 import com.intellij.codeInsight.daemon.impl.AnnotationHolderImpl
 import com.intellij.codeInsight.daemon.impl.AnnotationSessionImpl
+import com.intellij.lang.annotation.Annotator
 import com.intellij.lang.javascript.psi.stubs.JSClassIndex
 import com.intellij.openapi.application.WriteAction
 import com.intellij.openapi.command.WriteCommandAction
@@ -471,10 +472,12 @@ class EffectNewSchemaClassGuardTest : BasePlatformTestCase() {
     }
 
     private fun annotationsFor(diagnostic: Diagnostic, range: TextRange): List<com.intellij.lang.annotation.Annotation> {
-        val file: PsiFile = myFixture.file
-        val holder = AnnotationHolderImpl(AnnotationSessionImpl.create(file), false)
-        holder.runAnnotatorWithContext(file)
-        EffectLspDiagnosticsSupport().createAnnotation(holder, diagnostic, range, emptyList())
-        return holder.toList()
+        val file = myFixture.file
+        return AnnotationSessionImpl.computeWithSession(file, false, Annotator { _, _ -> }) { holder ->
+            val annotationHolder = holder as AnnotationHolderImpl
+            annotationHolder.runAnnotatorWithContext(file)
+            EffectLspDiagnosticsSupport().createAnnotation(annotationHolder, diagnostic, range, emptyList())
+            annotationHolder.toList()
+        }
     }
 }

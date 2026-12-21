@@ -46,7 +46,7 @@ class EffectDebugBridgeLifecycleTest : BasePlatformTestCase() {
 
     fun testServiceDisposalExpiresRequestsAndDisposesListenerChild() {
         val service = EffectDebugBridgeService()
-        val listener = Disposer.newDisposable("test debug session listener")
+        val listener = Disposer.newCheckedDisposable("test debug session listener")
         Disposer.register(service, listener)
         val listenerField = EffectDebugBridgeService::class.java.getDeclaredField("sessionDisposable")
         listenerField.isAccessible = true
@@ -59,7 +59,7 @@ class EffectDebugBridgeLifecycleTest : BasePlatformTestCase() {
         val token = requests.poll()!!.token
         val evaluation = EffectDebugEvaluation(token)
         Disposer.dispose(service)
-        assertTrue(Disposer.isDisposed(listener))
+        assertTrue(listener.isDisposed)
         assertTrue(evaluation.future.isCancelled)
         assertFalse(evaluation.canEvaluate())
         requests.ifCurrent(token) { fail("Disposed service accepted a publication") }

@@ -10,3 +10,8 @@ export const ids = A.map(
   A.filter(O.match(lookup, { onNone: A.empty, onSome: identity }), row => row.id !== ""),
   row => row.id
 )
+
+export const typedIds = A.map(
+  A.filter(O.match(lookup, { onNone: A.empty<Row>, onSome: identity }), row => row.id !== ""),
+  row => row.id
+)

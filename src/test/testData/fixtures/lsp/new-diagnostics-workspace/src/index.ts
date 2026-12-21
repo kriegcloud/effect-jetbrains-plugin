@@ -1,4 +1,5 @@
-import { Data, Effect, Exit, Option, Schema, Scope } from "effect"
+import { Context, Data, Effect, Exit, Layer, Option, Schema, Scope } from "effect"
+import { Tool } from "effect/ai"
 
 // @ts-expect-error obsolete package intentionally absent, as in the upstream v4 fixture
 import * as OldSchema from "@effect/schema/Schema"
@@ -110,6 +111,9 @@ declare const zipLeft: Effect.Effect<number>
 declare const zipRight: Effect.Effect<string>
 export const zippedResult = Effect.flatMap(zipLeft, (count) => Effect.map(zipRight, (label) => `${label}:${count}`))
 
+declare const loadLabel: (count: number) => Effect.Effect<string>
+export const dependentResult = Effect.flatMap(zipLeft, (count) => Effect.map(loadLabel(count), (label) => `${label}:${count}`))
+
 export const failureOnly = zipLeft.pipe(
   Effect.onExit((exit) => (Exit.isFailure(exit) ? Effect.logError("failed") : Effect.void))
 )
@@ -124,14 +128,53 @@ export const brandedOrigin = BrandedPoint.make({ x: 0 })
 
 export const copiedPoint: BrandedPoint = { ...brandedOrigin }
 
-// 0.53.0 errorPayloadShadowsName.
-class ToolNotFound extends Data.TaggedError("ToolNotFound")<{ readonly name: string }> {}
+interface ToolNotFoundPayload {
+  readonly name: string
+}
+
+class ToolNotFound extends Data.TaggedError("ToolNotFound")<ToolNotFoundPayload> {}
 
 export const toolError = new ToolNotFound({ name: "search" })
 
+export class Greeter extends Context.Service<Greeter, { readonly greeting: string }>()("Greeter") {
+  static Test = Layer.succeed(this, { greeting: "hello" })
+}
+
+export const greeterTest = Layer.succeed(Greeter, { greeting: "hello" })
+
+export const GetTime = Tool.make("GetTime", { parameters: Schema.Struct({}) })
+export const Search = Tool.make("Search", { parameters: Schema.Struct({ query: Schema.String }) })
+
+declare global {
+  var process: { env: Record<string, string | undefined> }
+}
+
+export const envRead = process.env.APP_MODE
+process.env.APP_MODE = "test"
+delete process.env.TEMP_TOKEN
+
+export const envInEffect = Effect.gen(function*() {
+  process.env.APP_MODE ??= "test"
+  delete process.env.TEMP_TOKEN
+  return process.env.APP_MODE
+})
+
+// Published in 0.79.0: default-on Option.match suggestions with rewrites.
+declare const maybeNickname: Option.Option<string>
+
+export const nicknameOrNull = Option.match(maybeNickname, {
+  onNone: () => null,
+  onSome: (name) => name
+})
+
+export const hasNickname = Option.match(maybeNickname, {
+  onNone: () => false,
+  onSome: () => true
+})
+
 // Opt-in rules enabled through tsconfig diagnosticSeverity: preferEffectArray and preferEffectRecord
-// (0.52.0, effect-native preset), preferSchemaTaggedError (0.52.0, also fires on the
-// Data.TaggedError classes above), and apiStabilityLeak (0.50.0, maintainers preset).
+// (0.52.0, effect-native preset) and preferSchemaTaggedError (0.52.0, also fires on the
+// Data.TaggedError classes above).
 const numbers = [1, 2, 3]
 
 export const firstLarge = numbers.find((n) => n > 1)
@@ -143,6 +186,7 @@ export interface ExperimentalShape {
   readonly value: string
 }
 
+// @effect-diagnostics apiStabilityLeak:warning
 export interface StableShape {
   readonly leaked: ExperimentalShape
 }

@@ -3,18 +3,18 @@
 Record the reviewed source commit, ZIP path and SHA-256, plugin version, IDE build, OS, Node
 version, and each step's actual result. Automated instrumentation and sandbox boots do not
 replace this human paused-session/editor check.
-Use WebStorm 2026.3.1 RC build **263.8311.103**, Node **22+** (global WebSocket required), and this
-fixture with exact **effect 4.2.0** / **typescript 7.0.2**. Keep edits to quick-fix examples
+Use WebStorm 2026.3.2 build **263.9005.87**, Node **22+** (global WebSocket required), and this
+fixture with exact **effect 4.2.1** / **typescript 7.1.2**. Keep edits to quick-fix examples
 temporary so the original examples remain available for the next pass.
 
 1. **Install and enable (1 min).** Use a ZIP built from the reviewed release commit. Check its
-   plugin version against `gradle.properties` at that commit (currently **0.1.11**), and record
-   the commit, ZIP path, and SHA-256 before installation. With the user's IDE closed, install it
-   through the normal local-plugin flow. Restart WebStorm and confirm Settings → Plugins lists
+   plugin version against `gradle.properties` at that commit, and record
+   the commit, ZIP path, and SHA-256 before installation. In WebStorm, open Settings → Plugins → ⚙ → Install Plugin
+   from Disk and select the ZIP. Restart WebStorm and confirm Settings → Plugins lists
    **Effect TSGO** with that same version, enabled. Open this `smoke-app` directory as a project.
 2. **Dependencies and LSP (2 min).** Run `npm install --no-package-lock` in this directory. Enable
    Effect integration in the project's Effect settings and choose the published **@effect/tsgo
-   0.74.3** binary (managed pinned 0.74.3 or the verified manual binary). Open `example.ts` and
+   0.79.0** binary (managed pinned 0.79.0 or the verified manual binary). Open `example.ts` and
    confirm the Effect status widget reports a running server. The `@effect/language-service`
    entry in tsconfig configures the service embedded in tsgo; no separate package is required.
 3. **New diagnostics and fixes (2 min).** Expect `obsoleteSchemaImport` on the old schema import,
@@ -24,19 +24,22 @@ temporary so the original examples remain available for the next pass.
    apply its fix and verify `Effect.forEach` replaces `Effect.all` plus Array.map. Expect
    `catchIfTagToCatchTag` on `recovered` and `flatMapIgnoredParamToAndThen` on `sequenced`; apply
    both fixes and verify `Effect.catchTag("NotFound", …)` and `Effect.andThen(constantNext)`. Expect
-   an `unstableApiUsage` warning on the `unstablePreviewApi()` call. Ctrl-click a standard-library
+   `optionMatchToCombinator` on `nameOrNull` and `optionMatchBooleanToPredicate` on `hasName`
+   (suggestions); apply both fixes and verify `Option.getOrNull(maybeName)` and
+   `Option.isSome(maybeName)`. Expect an `unstableApiUsage` warning on the `unstablePreviewApi()` call. Ctrl-click a standard-library
    type such as `Promise` and confirm a real `lib.*.d.ts` file opens. Undo these edits.
 4. **Opt-in rule and completion (1 min).** Expect `schemaSync` on `decoded` because the preceding
    `@effect-diagnostics-next-line schemaSync:warning` enables it. Temporarily remove that directive:
    this warning should disappear (the rule defaults off). Undo. In a directive comment, check
    completion offers `catchIfTagToCatchTag`, `flatMapIgnoredParamToAndThen`,
    `catchRefailToTapError`, `mapConstToAs`, `flatMapIdentityToFlatten`, `flatMapMapToZipWith`,
-   `preferEffectString`,
-   and `schemaSync`; after `schemaSync:` expect severity completion.
+   `preferEffectString`, `noStaticLayerOnService`, `emptySchemaStructInTool`,
+   `optionMatchToCombinator`, `optionMatchBooleanToPredicate`, and `schemaSync`.
+   After `schemaSync:` expect severity completion.
 5. **Layer hover (1 min).** Hover `appLayer` and follow **Show full graph**. Expect a readable
    Mermaid graph connecting Client to Config. Record whether the IDE renders/opens it correctly.
 6. **DevTools connection and tracing (2 min).** Start the plugin's DevTools server on port **34437**
-   before starting `npm start`. Expect an Effect 4.2.0 client connection, repeated nested spans
+   before starting `npm start`. Expect an Effect 4.2.1 client connection, repeated nested spans
    `smoke.parent → smoke.child → smoke.work`, and an expected failure every fourth tick. The
    parent catches that typed failure and the next tick continues. Inspect span timing and details.
 7. **Metrics (1 min).** Wait at least one metrics polling interval (up to 10 seconds). Expect

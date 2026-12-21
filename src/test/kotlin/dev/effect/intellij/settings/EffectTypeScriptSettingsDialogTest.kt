@@ -7,6 +7,7 @@ import com.intellij.openapi.application.impl.LaterInvocator
 import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.options.ConfigurableGroup
 import com.intellij.openapi.options.ex.Settings
+import com.intellij.openapi.util.io.NioFiles
 import com.intellij.testFramework.PlatformTestUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import dev.effect.intellij.typescript.*
@@ -22,7 +23,7 @@ class EffectTypeScriptSettingsDialogTest : BasePlatformTestCase() {
         val originalVersion = settings.versionType
         val originalUse = settings.useService
         val page = TypeScriptConfigurable(project)
-        val pageComponent = page.createComponent()!!
+        val pageComponent = page.createComponent()
         page.reset()
         fun checkboxes(component: java.awt.Component): List<JCheckBox> =
             (if (component is JCheckBox) listOf(component) else emptyList()) +
@@ -87,7 +88,7 @@ class EffectTypeScriptSettingsDialogTest : BasePlatformTestCase() {
         } finally {
             if (LaterInvocator.getCurrentModalEntities().contains(modal)) LaterInvocator.leaveModal(modal)
             component.dispose()
-            com.intellij.openapi.util.io.FileUtil.delete(root)
+            NioFiles.deleteRecursively(root)
             page.disposeUIResources()
             manager.unregisterAction(actionId)
             if (previous != null) manager.registerAction(actionId, previous)

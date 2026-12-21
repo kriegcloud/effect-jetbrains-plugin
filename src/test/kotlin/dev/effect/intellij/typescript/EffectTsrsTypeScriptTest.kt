@@ -3,6 +3,7 @@ package dev.effect.intellij.typescript
 import com.intellij.lang.typescript.lsp.TypeScriptGoPackageInfo
 import com.intellij.lang.typescript.lsp.getTypeScriptGoPackageInfo
 import com.intellij.openapi.util.io.FileUtil
+import com.intellij.openapi.util.io.NioFiles
 import com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import java.nio.file.Files
@@ -22,7 +23,7 @@ class EffectTsrsTypeScriptTest : BasePlatformTestCase() {
 
     override fun tearDown() {
         try {
-            FileUtil.delete(root)
+            NioFiles.deleteRecursively(root)
         } finally {
             super.tearDown()
         }
@@ -39,8 +40,10 @@ class EffectTsrsTypeScriptTest : BasePlatformTestCase() {
     fun testTypeScriptVersionComesFromTheTsrsBuildNumberScheme() {
         assertEquals("7.1.0-beta", EffectTsrsLocator.typeScriptVersionOf("7.1.0-beta.tsrs7"))
         assertEquals("7.1.0", EffectTsrsLocator.typeScriptVersionOf("7.1.0.tsrs12"))
+        assertEquals("7.1.0", EffectTsrsLocator.typeScriptVersionOf("7.1.0-tsrs12"))
         assertEquals("7.2.0-dev.20270101.1", EffectTsrsLocator.typeScriptVersionOf("7.2.0-dev.20270101.1.tsrs3"))
         assertNull(EffectTsrsLocator.typeScriptVersionOf("7.1.0-beta"))
+        assertNull(EffectTsrsLocator.typeScriptVersionOf("7.1.0-rc.3"))
         val order = EffectTsrsLocator.versionOrder
         assertTrue(order.compare("7.1.0-beta.tsrs10", "7.1.0-beta.tsrs9") > 0)
         assertTrue(order.compare("7.1.0-beta.tsrs2", "0.25.0-ts7.1.0-beta") > 0)
@@ -48,6 +51,9 @@ class EffectTsrsTypeScriptTest : BasePlatformTestCase() {
         assertTrue(order.compare("7.1.1-beta.tsrs1", "7.1.0.tsrs9") > 0)
         assertTrue(order.compare("7.2.0-dev.20270101.10.tsrs1", "7.2.0-dev.20270101.9.tsrs1") > 0)
         assertTrue(order.compare("7.2.0-rc.tsrs1", "7.2.0-beta.tsrs9") > 0)
+        assertTrue(order.compare("7.1.0-rc.3", "7.1.0-beta.tsrs9") > 0)
+        assertTrue(order.compare("7.1.0-rc.10", "7.1.0-rc.3") > 0)
+        assertTrue(order.compare("7.1.0", "7.1.0-rc.10") > 0)
     }
 
     fun testPicksTheNewestTsrsBuildShippedInTheEffectTsgoPackage() {
@@ -77,6 +83,83 @@ class EffectTsrsTypeScriptTest : BasePlatformTestCase() {
         assertEquals("7.1.0-beta", candidate.typeScriptVersion)
         assertEquals(TsrsSource.WORKSPACE_TSRS_PACKAGE, candidate.source)
         assertFalse(candidate.effectPatched)
+    }
+
+    fun testReadsThePortedTypeScriptVersionFromTheWorkspaceTsrsPackage() {
+        val workspace = root.resolve("workspace")
+        val packageRoot = tsrsPackage(workspace.resolve("node_modules/@tsrs/linux-x64-gnu"))
+        val original = Files.writeString(packageRoot.resolve("tsrs.original"), "stock")
+        for (version in listOf("7.1.0-rc.3", "7.1.0")) {
+            Files.writeString(
+                packageRoot.resolve("package.json"),
+                """{"name":"@tsrs/linux-x64-gnu","version":"$version","tsrs":{"typescriptVersion":"7.1.1-rc"}}""",
+            )
+
+            val found = EffectTsrsLocator.find(workspace, null, platform).single()
+
+            assertEquals(original, found.executable)
+            assertEquals("7.1.1-rc", found.typeScriptVersion)
+            assertEquals(version, found.tsrsVersion)
+            assertEquals(TsrsSource.WORKSPACE_TSRS_PACKAGE, found.source)
+            assertFalse(found.effectPatched)
+        }
+    }
+
+    fun testSkipsWorkspaceTsrsWithoutAUsablePortedTypeScriptVersion() {
+        val workspace = root.resolve("workspace")
+        val packageRoot = tsrsPackage(workspace.resolve("node_modules/@tsrs/linux-x64-gnu"))
+        for (tsrs in listOf("{}", """{"typescriptVersion":7}""", """{"typescriptVersion":"7.1"}""")) {
+            Files.writeString(packageRoot.resolve("package.json"), """{"version":"7.1.0-rc.3","tsrs":$tsrs}""")
+
+            assertTrue(EffectTsrsLocator.find(workspace, null, platform).isEmpty())
+        }
+    }
+
+    fun testFindsTheNewestUsableTsrsReleaseInTheEffectTsgoWorkspacePackage() {
+        val workspace = root.resolve("workspace")
+        val packageRoot = workspace.resolve("node_modules/@effect/tsgo-linux-x64")
+        val artifacts = packageRoot.resolve("artifacts/tsrs")
+        artifact(artifacts.resolve("7.1.0-beta.tsrs7"))
+        artifact(artifacts.resolve("7.1.0-rc.1"))
+        val newest = artifact(artifacts.resolve("7.1.0-rc.3"))
+        artifact(artifacts.resolve("7.1.0-rc.9"))
+        artifact(artifacts.resolve("7.1.0-rc.10"))
+        Files.createDirectories(artifacts.resolve("7.1.0-rc.11"))
+        tsrsManifest(
+            packageRoot,
+            """
+            "7.1.0-rc.1":{"typescript":{"version":"7.1.1-rc"}},
+            "7.1.0-rc.3":{"typescript":{"version":"7.1.1-rc"}},
+            "7.1.0-rc.10":{"typescript":{"version":"invalid"}},
+            "7.1.0-rc.11":{"typescript":{"version":"7.1.2-rc"}}
+            """.trimIndent(),
+        )
+
+        val found = EffectTsrsLocator.find(workspace, null, platform).single()
+
+        assertEquals(newest.resolve("tsrs"), found.executable)
+        assertEquals("7.1.1-rc", found.typeScriptVersion)
+        assertEquals("7.1.0-rc.3", found.tsrsVersion)
+        assertEquals(TsrsSource.WORKSPACE_EFFECT_TSGO_PACKAGE, found.source)
+        assertTrue(found.effectPatched)
+    }
+
+    fun testFindsTsrsInBothManagedPackageLayoutsAndUsesEachPackagesMetadata() {
+        val cache = root.resolve("cache")
+        val wrapped = cache.resolve("0.78.0/@effect/tsgo-linux-x64/package")
+        val flat = cache.resolve("0.77.0/@effect/tsgo-linux-x64")
+        val unlisted = cache.resolve("0.79.0/@effect/tsgo-linux-x64/package")
+        val wrappedArtifact = artifact(wrapped.resolve("artifacts/tsrs/7.1.0-rc.3"))
+        val flatArtifact = artifact(flat.resolve("artifacts/tsrs/7.1.0-rc.1"))
+        artifact(unlisted.resolve("artifacts/tsrs/7.1.0-rc.3"))
+        tsrsManifest(wrapped, """"7.1.0-rc.3":{"typescript":{"version":"7.1.1-rc"}}""")
+        tsrsManifest(flat, """"7.1.0-rc.1":{"typescript":{"version":"7.1.1-rc"}}""")
+
+        val found = EffectTsrsLocator.find(root.resolve("workspace"), cache, platform)
+
+        assertEquals(listOf(wrappedArtifact.resolve("tsrs"), flatArtifact.resolve("tsrs")), found.map { it.executable })
+        assertEquals(listOf("7.1.1-rc", "7.1.1-rc"), found.map { it.typeScriptVersion })
+        assertTrue(found.all { it.source == TsrsSource.MANAGED_EFFECT_TSGO_CACHE && it.effectPatched })
     }
 
     fun testFindsWorkspacePackagesBeforeTheEffectTsgoArtifactAndTheManagedCache() {
@@ -306,6 +389,14 @@ class EffectTsrsTypeScriptTest : BasePlatformTestCase() {
         Files.writeString(packageRoot.resolve("package.json"), """{"name":"@tsrs/${packageRoot.fileName}","version":"0.22.0-ts7.1.0-beta"}""")
         Files.writeString(packageRoot.resolve("tsrs"), "patched")
         return packageRoot
+    }
+
+    private fun tsrsManifest(packageRoot: Path, entries: String) {
+        val libRoot = Files.createDirectories(packageRoot.resolve("lib"))
+        Files.writeString(
+            libRoot.resolve("upstream.json"),
+            """{"schemaVersion":5,"tags":{"tsrs":{"latest":"7.1.0-rc.3"}},"components":{"tsrs":{$entries}}}""",
+        )
     }
 
     private fun artifact(versionRoot: Path): Path {
