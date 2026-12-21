@@ -14,12 +14,12 @@ import org.junit.Test
 class EffectDiagnosticDirectiveCompletionTest {
     @Test
     fun ruleNamesMatchPublishedTsgo0780Snapshot() {
-        // Generated from @effect/tsgo@0.78.0 schema.json and checked against upstream metadata (fa7d89b8).
+        // Generated from @effect/tsgo@0.79.0 schema.json and checked against upstream metadata (925aef92).
         val snapshot = EffectJson.mapper.readTree(
-            Files.readString(Path.of("src", "test", "testData", "tsgo", "rule-names-0.78.0.json")),
+            Files.readString(Path.of("src", "test", "testData", "tsgo", "rule-names-0.79.0.json")),
         ).map { it.asText() }
         val actual = EffectDiagnosticDirectiveCompletionContributor.RULE_NAMES
-        assertEquals(158, snapshot.size)
+        assertEquals(160, snapshot.size)
         assertEquals(snapshot.sorted().distinct(), snapshot)
         assertEquals("Duplicate directive rule names", actual.distinct(), actual)
         val missing = snapshot.toSet() - actual.toSet()

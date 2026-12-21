@@ -3,8 +3,8 @@
 ## What You Need
 
 - A supported JetBrains IDE:
-  - WebStorm `2026.2` (stable, `262.13037.23`) or `2026.3` (`263.8311.213`, 2026.3.1)
-  - IntelliJ IDEA Ultimate `2026.3` (verifier target `263.8311.190`, 2026.3.1)
+  - WebStorm `2026.2` (stable, `262.13339.20`) or `2026.3` (`263.9005.87`, 2026.3.2)
+  - IntelliJ IDEA Ultimate `2026.3` (verifier target `263.9005.84`, 2026.3.2)
 - A Java 25 toolchain for local builds against the `262.*` platform line (the compatibility range
   spans `262`–`263.*`).
 - A project with supported TypeScript or JavaScript files:
@@ -56,7 +56,7 @@ project-managed TypeScript binaries.
 | --- | --- | --- |
 | `MANUAL` | You already manage the binary yourself, or want no plugin-managed download | An executable Effect-patched native `tsc` or legacy `tsgo` path |
 | `LATEST` | You want the newest published `@effect/tsgo` for your platform | Network access to npm and a supported workspace native TypeScript package whose `gitHead` exactly matches packaged binary metadata |
-| `PINNED` | You need a stable version across projects or teammates | An exact `@effect/tsgo` version (for example `0.78.0`), network access to npm, and a supported workspace native TypeScript package whose `gitHead` exactly matches packaged binary metadata |
+| `PINNED` | You need a stable version across projects or teammates | An exact `@effect/tsgo` version (for example `0.79.0`), network access to npm, and a supported workspace native TypeScript package whose `gitHead` exactly matches packaged binary metadata |
 
 The plugin validates pinned versions, manual paths, JSON fields, the runtime server port, and the
 metrics polling interval before applying settings.
@@ -91,7 +91,7 @@ ancestor `node_modules` (nearest first), and an exact `@effect/tsgo` specifier i
 `package.json`. Selecting `PINNED` with an empty field fills in the nearest detected version, so the
 IDE runs the same release as the project's CLI. The `Select…` entry opens a file chooser; pick an
 `@effect/tsgo` package directory (or its `package.json`) to pin that package's version. You can
-still type any exact npm version. The field accepts only exact versions such as `0.78.0`: a path,
+still type any exact npm version. The field accepts only exact versions such as `0.79.0`: a path,
 range, or URL is rejected before anything is downloaded, because `PINNED` always fetches from npm.
 To run a binary that is already on disk, use `MANUAL` and point it at the executable (for example
 `node_modules/@effect/tsgo-linux-x64/lib/tsc`).
@@ -119,8 +119,8 @@ that shape under the IDE system directory (`effect-tsgo/webstorm-typescript/`), 
 and the standard library files to the tsrs installation without modifying `node_modules`, then
 selects it on the TypeScript page and restarts WebStorm's TypeScript service.
 
-For tsrs releases such as `7.1.0-rc.3`, the plugin reads the TypeScript version from the
-package metadata. This release uses TypeScript `7.1.1-rc`.
+For tsrs releases such as `7.1.0`, the plugin reads the TypeScript version from the
+package metadata. In `@effect/tsgo` 0.79.0, tsrs `7.1.0` ports TypeScript `7.1.2`.
 
 A stock tsrs is preferred: when `effect-tsgo patch --tsrs` has replaced the workspace binary, the
 stock `tsrs.original` it keeps is used. The tsrs inside `@effect/tsgo` embeds the Effect language

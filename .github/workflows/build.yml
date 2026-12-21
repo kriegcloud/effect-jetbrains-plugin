@@ -168,7 +168,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/effect-tsgo" build/reports/runtime
-          npm install --prefix "$RUNNER_TEMP/effect-tsgo" --no-audit --no-fund --no-package-lock @effect/tsgo-linux-x64@0.78.0 2>&1 | tee build/reports/runtime/install.log
+          npm install --prefix "$RUNNER_TEMP/effect-tsgo" --no-audit --no-fund --no-package-lock @effect/tsgo-linux-x64@0.79.0 2>&1 | tee build/reports/runtime/install.log
           node --version | tee build/reports/runtime/versions.log
           npm list --prefix "$RUNNER_TEMP/effect-tsgo" --depth=0 | tee -a build/reports/runtime/versions.log
       - name: Verify injected instrumentation on Effect 4.2.1

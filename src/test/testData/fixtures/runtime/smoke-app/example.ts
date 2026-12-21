@@ -25,6 +25,11 @@ const constantNext = Effect.succeed("next")
 export const sequenced = Effect.succeed(1).pipe(Effect.flatMap(() => constantNext))
 
 // unstableApiUsage warns on uses of APIs tagged @stability unstable.
+// tsgo 0.79.0: Option.match that only unwraps, or folds to booleans, has a direct combinator.
+declare const maybeName: Option.Option<string>
+export const nameOrNull = Option.match(maybeName, { onNone: () => null, onSome: (name) => name })
+export const hasName = Option.match(maybeName, { onNone: () => false, onSome: () => true })
+
 /** @stability unstable */
 export const unstablePreviewApi = () => 1
 export const unstableUse = unstablePreviewApi()

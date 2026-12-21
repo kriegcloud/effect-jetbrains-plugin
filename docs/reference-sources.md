@@ -5,10 +5,10 @@ are intentionally git-ignored and are **not** part of the publication-ready sour
 plain `git clone`s, not subtrees or submodules, so they can be refreshed without touching plugin
 history.
 
-| Reference | Upstream | Local path (git-ignored) | Revision checked (2026-12-15) | How it is used |
+| Reference | Upstream | Local path (git-ignored) | Revision checked (2026-12-21) | How it is used |
 | --- | --- | --- | --- | --- |
-| Effect tsgo | https://github.com/Effect-TS/tsgo | `.repos/effect-tsgo-upstream` | `fa7d89b8d26ee423ae63be00a4daa3b110c3bf63` | Native `@effect/tsgo` LSP behavior, platform-package layout and metadata, diagnostics, code actions, and Layer Mermaid transport |
-| Effect v4 | https://github.com/Effect-TS/effect | `.repos/effect-v4` | `1d63cd583bc7b328269d07abee9e9f94465b7068` | Effect v4 corpus and authoritative DevTools, tracer, metrics, fiber, and context runtime shapes |
+| Effect tsgo | https://github.com/Effect-TS/tsgo | `.repos/effect-tsgo-upstream` | `925aef92d55e9a6c2a84f64927d808f685a6c74e` | Native `@effect/tsgo` LSP behavior, platform-package layout and metadata, diagnostics, code actions, and Layer Mermaid transport |
+| Effect v4 | https://github.com/Effect-TS/effect | `.repos/effect-v4` | `aa180fa07c5cd48ba38108ac46fde8aeb31eecb6` | Effect v4 corpus and authoritative DevTools, tracer, metrics, fiber, and context runtime shapes |
 | Effect VS Code extension | https://github.com/effect-ts/vscode-extension | `.repos/effect-vscode-extension` | `64631d41a75770149361703581e923cf6971d5f4` | Runtime DevTools, metrics, tracer, debugger, and injected-instrumentation reference |
 | Zed Effect tsgo extension | https://github.com/RATIU5/zed-effect-tsgo | `.repos/effect-zed-tsgo-extension` | `0c4f302c861359b4f9d23f58ac146101030c6229` | Native launch, executable discovery, workspace configuration, and lifecycle reference |
 | Effect language service | https://github.com/Effect-TS/language-service | `.repos/effect-language-service` | `cb91d700a10e86de46d57b94261d4dcc9c92fc20` | Historical diagnostic and schema comparison; the current experience is embedded in `@effect/tsgo` |
@@ -46,13 +46,13 @@ checkout_reference() {
 }
 
 checkout_reference https://github.com/Effect-TS/effect.git \
-  .repos/effect-v4 1d63cd583bc7b328269d07abee9e9f94465b7068
+  .repos/effect-v4 aa180fa07c5cd48ba38108ac46fde8aeb31eecb6
 checkout_reference https://github.com/effect-ts/vscode-extension.git \
   .repos/effect-vscode-extension 64631d41a75770149361703581e923cf6971d5f4
 checkout_reference https://github.com/RATIU5/zed-effect-tsgo.git \
   .repos/effect-zed-tsgo-extension 0c4f302c861359b4f9d23f58ac146101030c6229
 checkout_reference https://github.com/Effect-TS/tsgo.git \
-  .repos/effect-tsgo-upstream fa7d89b8d26ee423ae63be00a4daa3b110c3bf63
+  .repos/effect-tsgo-upstream 925aef92d55e9a6c2a84f64927d808f685a6c74e
 checkout_reference https://github.com/Effect-TS/language-service.git \
   .repos/effect-language-service cb91d700a10e86de46d57b94261d4dcc9c92fc20
 checkout_reference https://github.com/JetBrains/intellij-platform-plugin-template.git \
@@ -69,15 +69,31 @@ The pre-existing `.repos/effect-tsgo` directory is not a reference clone and is 
 
 ## Canary Notes
 
-### December 15, 2026
+### December 21, 2026
+
+The source pin matches `@effect/tsgo@0.79.0`. Its `lib/upstream.json` stays schema 5, but stable
+TypeScript moved: the `latest` tag is now TypeScript 7.1.2 (git head
+`715a8bf8d11b6ffac48be74167ea8caefa09e7a7`), shipped only as `lib/tsc`. Upstream now keeps the
+newest release of the previous minor line next to it (tsgo #1220), so TypeScript 7.0.2 (git head
+`2bd066d87f5bafd315be9f40889d0a60b9e58e0b`) remains as an untagged component under
+`artifacts/typescript/7.0.2/`. Beta (7.1.0-beta), rc (7.1.1-rc), and next (7.2.0-dev.20261217.1)
+keep their artifact directories. All seven platform tarballs carry identical TypeScript tags,
+components, and git heads, and each ships five compiler executables (`lib/tsc` plus four
+artifacts); Linux ARM still omits tsrs and tsgolint. tsrs 7.1.0 (`latest`) targets TypeScript 7.1.2, and tsrs
+7.1.0-rc.5 targets 7.1.1-rc. Managed selection already treats untagged components as candidates and
+matches exact git heads, so workspaces on either stable minor resolve without a resolver change.
+Runtime fixtures move to `typescript@7.1.2` and stay on `effect@4.2.1`. See
+[the refresh report](../UPSTREAM_REFRESH_REPORT.md) for the release and source deltas.
+
+## Earlier canaries
+
+### December 15, 2026 (`@effect/tsgo` 0.78.0)
 
 The source pin matches `@effect/tsgo@0.78.0`. All seven platform tarballs share a schema 5
 manifest. Linux ARM ships four compiler executables. The other six include tsrs and tsgolint
 as well. Stable TypeScript remains 7.0.2. Both tsrs 7.1.0-rc.1 and 7.1.0-rc.3 target
 TypeScript 7.1.1-rc according to `components.tsrs`. See [the refresh report](../UPSTREAM_REFRESH_REPORT.md)
 for the release and source deltas. Runtime fixtures use `effect@4.2.1` (tag `97bb35b0`).
-
-## Earlier canaries
 
 ### Published `@effect/tsgo` 0.76.0
 
@@ -170,6 +186,11 @@ callable object with the signature `(h, options) => View.Child`, so a workspace 
 rule gets the diagnostic on every exported component. `tsc --noEmit` from the 0.74.3 package reports
 the same error (TS377101) outside the IDE, so the plugin shows what the server sends and has
 nothing to correct. The rule is unchanged between 0.67.4 and upstream `main` at the check.
+
+Resolved upstream in 0.79.0 (tsgo #1232): the rule now skips exported values whose call signature
+another file declares. A probe workspace with `effect@4.2.1`, `typescript@7.1.2`, and the rule set
+to `warning` gets TS377101 on an exported `Html.component(...).make(...)` from the 0.78.0 `lib/tsc`
+and not from the 0.79.0 `lib/tsc`. Both still report a locally declared two-parameter arrow function.
 
 ### Effect v4 4.2.0
 

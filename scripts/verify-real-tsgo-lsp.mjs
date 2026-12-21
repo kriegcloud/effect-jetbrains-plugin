@@ -823,6 +823,16 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
       onErrorActions.length === 2 && onErrorActions.every((action) => action.title.startsWith("Disable onExitFailureToOnError for ")),
       `Expected only suppression actions for onExitFailureToOnError: ${JSON.stringify(onErrorActions)}`,
     )
+    // Published in 0.79.0: default-on Option.match suggestions with rewrites.
+    for (const [rule, line] of [["optionMatchToCombinator", "export const nicknameOrNull"], ["optionMatchBooleanToPredicate", "export const hasNickname"]]) {
+      const found = diagnosticsForRule(diagnostics, rule)
+      assert(found.length === 1 && found[0].severity === 4 && hasDiagnosticOnLine(found, lineNumberOf(text, line)),
+        `Expected one ${rule} suggestion (published since @effect/tsgo 0.79.0): ${JSON.stringify(found)}`)
+    }
+    const getOrNullEdits = await quickFixForDiagnostic(client, uri,
+      diagnosticsForRule(diagnostics, "optionMatchToCombinator")[0], "Replace with Option.getOrNull")
+    const isSomeEdits = await quickFixForDiagnostic(client, uri,
+      diagnosticsForRule(diagnostics, "optionMatchBooleanToPredicate")[0], "Replace with Option.isSome")
     const emptyToolParams = diagnosticsForRule(diagnostics, "emptySchemaStructInTool")
     assert(emptyToolParams.length === 1 && emptyToolParams[0].severity === 4 &&
       hasDiagnosticOnLine(emptyToolParams, lineNumberOf(text, "export const GetTime")),
@@ -830,8 +840,12 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
     const emptyParamsEdits = await quickFixForDiagnostic(client, uri, emptyToolParams[0], "Replace with Tool.EmptyParams")
     const fixedText = applyTextEdits(text, [
       ...someEdits, ...noneEdits, ...mappingEdits, ...catchTagEdits, ...andThenEdits, ...yieldNowEdits, ...tapEdits,
-      ...asEdits, ...flattenEdits, ...zipWithEdits, ...emptyParamsEdits,
+      ...asEdits, ...flattenEdits, ...zipWithEdits, ...emptyParamsEdits, ...getOrNullEdits, ...isSomeEdits,
     ])
+    assert(fixedText.includes("export const nicknameOrNull = Option.getOrNull(maybeNickname)"),
+      "Expected the unwrapping Option.match to become Option.getOrNull (published since @effect/tsgo 0.79.0)")
+    assert(fixedText.includes("export const hasNickname = Option.isSome(maybeNickname)"),
+      "Expected the boolean Option.match to become Option.isSome (published since @effect/tsgo 0.79.0)")
     assert(fixedText.includes('Tool.make("GetTime", { parameters: Tool.EmptyParams })'),
       "Expected the empty parameter schema to become Tool.EmptyParams")
     assert(/zippedResult = Effect\.zipWith\(zipLeft, zipRight, \(count, label\) =>/.test(fixedText),
@@ -861,7 +875,9 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
       diagnosticsForRule(candidate, "mapConstToAs").length === 0 &&
       diagnosticsForRule(candidate, "flatMapIdentityToFlatten").length === 0 &&
       diagnosticsForRule(candidate, "flatMapMapToZipWith").length === 0 &&
-      diagnosticsForRule(candidate, "emptySchemaStructInTool").length === 0)
+      diagnosticsForRule(candidate, "emptySchemaStructInTool").length === 0 &&
+      diagnosticsForRule(candidate, "optionMatchToCombinator").length === 0 &&
+      diagnosticsForRule(candidate, "optionMatchBooleanToPredicate").length === 0)
     // This workspace deliberately includes invalid examples for other diagnostics. Preserve
     // those baseline errors while proving the new rewrites introduce none of their own.
     const errorSignatures = (items) => items.filter((diagnostic) => diagnostic.severity === 1)
@@ -873,7 +889,7 @@ async function verifyNewDiagnosticsWorkspace(workspacePath) {
       diagnostics: messages,
       codeActionTitles,
       obsoleteSchemaImport: { severity: obsolete[0].severity, suppressionOnly: true },
-      appliedQuickFixes: ["Effect.succeedSome", "Effect.succeedNone", "Effect.forEach", "Effect.catchTag", "Effect.andThen", "Effect.yieldNow", "Effect.tap", "Effect.as", "Effect.flatten", "Effect.zipWith", "Tool.EmptyParams"],
+      appliedQuickFixes: ["Effect.succeedSome", "Effect.succeedNone", "Effect.forEach", "Effect.catchTag", "Effect.andThen", "Effect.yieldNow", "Effect.tap", "Effect.as", "Effect.flatten", "Effect.zipWith", "Tool.EmptyParams", "Option.getOrNull", "Option.isSome"],
       optInSuppressionOnly: ["preferEffectArray", "preferEffectRecord", "preferSchemaTaggedError", "apiStabilityLeak", "noStaticLayerOnService"],
       quickFixBaselineErrorCount: errorSignatures(diagnostics).length,
       executeCommands: initializeResult.capabilities?.executeCommandProvider?.commands ?? [],
@@ -1376,11 +1392,12 @@ async function main() {
     throw new Error(`Invalid --only value: ${only}`)
   }
 
-  // typescript@7.0.2 has gitHead 2bd066d87f5bafd315be9f40889d0a60b9e58e0b,
-  // matching the stable native backend shipped by @effect/tsgo@0.78.0.
+  // typescript@7.1.2 has gitHead 715a8bf8d11b6ffac48be74167ea8caefa09e7a7, matching the stable
+  // native backend shipped as lib/tsc by @effect/tsgo@0.79.0. That release keeps TypeScript 7.0.2
+  // (gitHead 2bd066d87f5bafd315be9f40889d0a60b9e58e0b) under artifacts/typescript/7.0.2/.
   // effect is pinned to the exact release current at refresh kickoff so the verifier does not drift
   // when the dist-tag advances.
-  const workspaceDependencies = ["typescript@7.0.2", "effect@4.2.1"]
+  const workspaceDependencies = ["typescript@7.1.2", "effect@4.2.1"]
   const result = {}
 
   if (only === "all" || only === "healthy") {

@@ -159,6 +159,19 @@ export const envInEffect = Effect.gen(function*() {
   return process.env.APP_MODE
 })
 
+// Published in 0.79.0: default-on Option.match suggestions with rewrites.
+declare const maybeNickname: Option.Option<string>
+
+export const nicknameOrNull = Option.match(maybeNickname, {
+  onNone: () => null,
+  onSome: (name) => name
+})
+
+export const hasNickname = Option.match(maybeNickname, {
+  onNone: () => false,
+  onSome: () => true
+})
+
 // Opt-in rules enabled through tsconfig diagnosticSeverity: preferEffectArray and preferEffectRecord
 // (0.52.0, effect-native preset) and preferSchemaTaggedError (0.52.0, also fires on the
 // Data.TaggedError classes above).

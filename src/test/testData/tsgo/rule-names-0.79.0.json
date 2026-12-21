@@ -98,6 +98,8 @@
   "obsoleteMatchImport",
   "obsoleteSchemaImport",
   "onExitFailureToOnError",
+  "optionMatchBooleanToPredicate",
+  "optionMatchToCombinator",
   "optionMatchToFromOption",
   "outdatedApi",
   "overriddenSchemaConstructor",

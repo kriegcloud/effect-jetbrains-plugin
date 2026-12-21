@@ -31,6 +31,7 @@ private const val CURRENT_TSGO_VERSION = "0.74.3"
 private const val STABLE_TYPESCRIPT_HEAD = "2bd066d87f5bafd315be9f40889d0a60b9e58e0b"
 private const val NEXT_TYPESCRIPT_HEAD = "5237fd46890956e4bb8177a1a05dcd69e4166560"
 private const val BETA_TYPESCRIPT_HEAD = "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
+private const val TYPESCRIPT_7_1_2_HEAD = "715a8bf8d11b6ffac48be74167ea8caefa09e7a7"
 
 class EffectBinaryServiceTest : BasePlatformTestCase() {
     private lateinit var server: HttpServer
@@ -476,6 +477,28 @@ class EffectBinaryServiceTest : BasePlatformTestCase() {
             listOf("artifacts", "typescript", "7.1.0-dev.20261019.1", stableBinaryName),
             packageRelativeSegments(resolution),
         )
+    }
+
+    fun testLatestModeSelectsRetainedPreviousStableMinorFromArtifacts() {
+        // Since 0.79.0, `latest` is TypeScript 7.1.2 (shipped only as lib/tsc) and the newest release
+        // of the previous minor line, 7.0.2, stays untagged under artifacts/typescript/7.0.2/.
+        writeWorkspacePackage("typescript", "7.0.2", STABLE_TYPESCRIPT_HEAD)
+        registerTwoStableMinorsEndpoints(CURRENT_TSGO_VERSION)
+
+        val resolution = resolveLatest()
+
+        assertEquals(listOf("artifacts", "typescript", "7.0.2", stableBinaryName), packageRelativeSegments(resolution))
+        assertEquals("previous-stable-lib", Files.readString(resolution.binaryPath.resolveSibling("lib.d.ts")))
+    }
+
+    fun testLatestModeSelectsNewStableMinorFromLibRootWhenPreviousMinorIsRetained() {
+        writeWorkspacePackage("typescript", "7.1.2", TYPESCRIPT_7_1_2_HEAD)
+        registerTwoStableMinorsEndpoints(CURRENT_TSGO_VERSION)
+
+        val resolution = resolveLatest()
+
+        assertEquals(listOf("lib", stableBinaryName), packageRelativeSegments(resolution))
+        assertEquals("latest-lib-root", Files.readString(resolution.binaryPath.resolveSibling("lib.d.ts")))
     }
 
     fun testLatestModeRepairsComponentsInstallationWhenArtifactDeleted() {
@@ -1002,6 +1025,37 @@ class EffectBinaryServiceTest : BasePlatformTestCase() {
             metadataRequests,
             tarballRequests,
         )
+    }
+
+    /** Models the published 0.79.0 platform package: two stable TypeScript minors, only one tagged. */
+    private fun registerTwoStableMinorsEndpoints(version: String) {
+        server.createContext("/@effect/tsgo") { exchange ->
+            respondJson(exchange, """{"dist-tags":{"latest":"$version"}}""")
+        }
+        registerPackageEndpoint(version, { path ->
+            writeTarball(
+                path,
+                mapOf(
+                    "package/lib/upstream.json" to
+                        """
+                        {"schemaVersion":5,
+                         "tags":{"typescript":{"latest":"7.1.2","next":"7.1.0-dev.20261019.1"}},
+                         "components":{"typescript":{
+                           "7.0.2":{"gitHead":"$STABLE_TYPESCRIPT_HEAD","provider":"typescript-go"},
+                           "7.1.2":{"gitHead":"$TYPESCRIPT_7_1_2_HEAD","provider":"typescript"},
+                           "7.1.0-dev.20261019.1":{"gitHead":"$NEXT_TYPESCRIPT_HEAD","provider":"typescript"}
+                         }},
+                         "profiles":[]}
+                        """.trimIndent(),
+                    "package/lib/$stableBinaryName" to "latest-binary",
+                    "package/lib/lib.d.ts" to "latest-lib-root",
+                    "package/artifacts/typescript/7.0.2/$stableBinaryName" to "previous-stable-binary",
+                    "package/artifacts/typescript/7.0.2/lib.d.ts" to "previous-stable-lib",
+                    "package/artifacts/typescript/7.1.0-dev.20261019.1/$stableBinaryName" to "next-binary",
+                    "package/artifacts/typescript/7.1.0-dev.20261019.1/lib.d.ts" to "next-lib",
+                ),
+            )
+        })
     }
 
     private fun registerUnsupportedSchemaLatestEndpoints(

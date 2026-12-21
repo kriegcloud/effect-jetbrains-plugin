@@ -2,9 +2,12 @@
 
 ## [0.1.16]
 
-- Updated schema and directive completion for `@effect/tsgo@0.78.0`, including `noStaticLayerOnService` and `emptySchemaStructInTool`.
-- Read the TypeScript version for bundled tsrs release candidates from the package manifest so WebStorm can discover the current compiler.
-- Updated fixtures to Effect 4.2.1 and compatibility targets to WebStorm 2026.2.6 and 2026.3.1.
+- Updated schema and directive completion for `@effect/tsgo@0.79.0` (160 rules), including `noStaticLayerOnService`, `emptySchemaStructInTool`, `optionMatchToCombinator`, and `optionMatchBooleanToPredicate`.
+- Real-server probes apply the new `Replace with Option.getOrNull` and `Replace with Option.isSome` fixes. Since 0.79.0 the server no longer reports `missingPipeableSignature` on exported `effect/ui` components.
+- `@effect/tsgo` 0.79.0 ships TypeScript 7.1.2 as `lib/tsc` and keeps TypeScript 7.0.2 under `artifacts/typescript/7.0.2/`. Managed modes pick whichever matches the workspace TypeScript git head; regression tests now model that package shape. Fixtures use TypeScript 7.1.2.
+- Read the TypeScript version for bundled tsrs releases from the package manifest so WebStorm can discover the current compiler.
+- Updated fixtures to Effect 4.2.1 and compatibility targets to WebStorm 2026.2.7 and 2026.3.2 and IntelliJ IDEA Ultimate 2026.3.2.
+- The repository moved to `beep-effect/effect-jetbrains-plugin`; `pluginRepositoryUrl` points there.
 
 ## [0.1.15]
 
