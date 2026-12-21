@@ -106,3 +106,26 @@ neither changes the baseline errors. The stable CLI and LSP agreed on 66 diagnos
 across five workspaces. Initialize still advertises no `executeCommandProvider`. Healthy completion
 returned 44 items. The smoke app type-checks with the 0.79.0 `lib/tsc` and reports the expected
 warnings and both new suggestions, with no TypeScript errors.
+
+## Local verification
+
+| Local command or check | Exit | Evidence |
+| --- | ---: | --- |
+| `./gradlew clean check buildPlugin verifyPlugin testIdeVerifierWebStorm` at `721c73bb` | 0 | 289 tests on 262, 149 on 263, all three verifier targets Compatible |
+| `./gradlew qodanaScan` from a clean worktree with a separate project cache | 0 | 0 problems after fixing one `CanBeParameter` finding; Gradle import log 28,609,097 bytes |
+| Node LSP matrix, diagnostics CLI, parity tests and instrumentation | 0 | All executables and runtime versions above passed |
+| `timeout 150s ./gradlew runIde` / `runIdeVerifierWebStorm` | 0 / 124 | Both loaded Effect TSGO 0.1.16; no SEVERE stack contains a plugin frame |
+| `unzip -tq` on the ZIP and its 11 nested JARs | 0 | No archive errors |
+
+The 262 boot's SEVERE entries are platform `LoadingState` and shutdown noise. The 263 boot's are
+indexing errors in another project's `node_modules`, blamed on the bundled JavaScript plugin. Neither
+boot establishes interactive IDE parity.
+
+### Distribution receipt
+
+The local build at `721c73bb` is `build/distributions/effect-jetbrains-plugin-0.1.16.zip` relative to
+the repository root: 5,519,878 bytes, SHA-256
+`a94a7a13c11f4345c7cde4d72dcd8e50428e9b230ea80a4e04618879ccc3e2c9`. The descriptor declares
+`dev.effect.jetbrains` 0.1.16 for builds 262 through 263.*, and the bundled schema matches the
+published 0.79.0 file. The unsigned build was installed with `scripts/install-local-webstorm-plugin.sh`
+into the closed WebStorm 2026.3 profile and awaits the interactive smoke checklist.
