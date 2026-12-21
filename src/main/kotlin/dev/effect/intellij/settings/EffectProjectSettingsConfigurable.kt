@@ -534,7 +534,7 @@ internal class EffectProjectSettingsComponent(
 
 /** Detected workspace releases displayed by the editable pinned-version picker. */
 internal sealed class PinnedVersionItem(val version: String, val label: String) {
-    class Detected(val detected: DetectedTsgoVersion) : PinnedVersionItem(
+    class Detected(detected: DetectedTsgoVersion) : PinnedVersionItem(
         detected.version,
         "${detected.version}  —  ${detected.packageName} (${detected.source.parent})",
     )
